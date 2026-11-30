@@ -45,11 +45,11 @@ def _(mo):
 
     **Rechnen · entscheiden · wiederholen**
 
-    Dieses Arbeitsheft begleitet die Folien. Lies die kurzen Erklärungen, verändere die Beispiele und bearbeite die vier Übungen. Zu den Basisaufgaben erhältst du direkt darunter eine Rückmeldung. Musterlösungen werden im Unterricht besprochen.
+    Dieses Arbeitsheft begleitet die Folien. Lies die kurzen Erklärungen, verändere die Beispiele und bearbeite die fünf Übungen. Zu den Basisaufgaben erhältst du direkt darunter eine Rückmeldung. Musterlösungen werden im Unterricht besprochen.
 
     ## So arbeitest du mit dem Notebook
 
-    - Im Ordner `kurstag_02` starten: `uvx --from "marimo==0.25.2" marimo edit kurstag_02_teilnehmende.py`.
+    - Die Datei in den eigenen Projektordner aus Kurstag 1 kopieren und dort starten: `uv run marimo edit kurstag_02_teilnehmende.py`.
     - Eine Codezelle mit **Shift+Enter** ausführen.
     - Erst vorhersagen, dann ausführen, dann das Ergebnis erklären.
     - **Neutral:** Aufgabe noch offen · **Orange:** Hinweis beachten · **Grün:** Prüfung bestanden.
@@ -68,7 +68,8 @@ def _(mo):
     1. Rechenoperatoren und ihre Reihenfolge
     2. Vergleiche und bedingte Ausführung
     3. `while`- und `for`-Schleifen
-    4. Interaktive Eingaben mit marimo
+    4. Listen und Dictionaries
+    5. Interaktive Eingaben mit marimo
 
     Die Abschnitte **Zusatzteil** sind freiwillig und können nach dem Grundteil bearbeitet werden.
     """)
@@ -264,7 +265,7 @@ def _(mo):
     - 20 bis 30 °C einschließlich: `Angenehmes Wetter.`
     - unter 20 °C: `Ziemlich kühl heute.`
 
-    Ergänze die drei Nachrichtentexte in der Codezelle. Teste danach die Grenzwerte 20 und 30.
+    Ergänze die drei Nachrichtentexte in der Codezelle. Teste danach verschiedene Temperaturen, besonders die Grenzwerte 20 und 30. Die Rückmeldung prüft jeweils die eingestellte Temperatur.
     """)
     return
 
@@ -288,14 +289,20 @@ def _():
 @app.cell(hide_code=True)
 def _(pruefhinweis, wetter_antwort):
     _temperatur, _nachricht = wetter_antwort
+    if _temperatur > 30:
+        _erwartet = "Es ist heiß!"
+    elif _temperatur >= 20:
+        _erwartet = "Angenehmes Wetter."
+    else:
+        _erwartet = "Ziemlich kühl heute."
     _offen = _nachricht == ""
-    _richtig = _temperatur == 25 and _nachricht == "Angenehmes Wetter."
+    _richtig = _nachricht == _erwartet
     pruefhinweis(
         None if _offen else _richtig,
-        "Temperatur prüfen",
-        "25 °C ist angenehmes Wetter. Prüfe auch, dass 20 und 30 °C eingeschlossen sind."
+        f"Temperatur prüfen · {_temperatur} °C",
+        f"Bei {_temperatur} °C passt „{_erwartet}“. Teste weitere Temperaturen, zum Beispiel 20, 30, 35 und 15."
         if _richtig
-        else "Prüfe die Fälle der Reihe nach: über 30, mindestens 20, sonst unter 20.",
+        else "Prüfe die Fälle der Reihe nach: über 30, mindestens 20, sonst unter 20. Achte auf die genaue Schreibweise des Textes.",
     )
     return
 
@@ -336,6 +343,44 @@ def _():
         _folge.append(_zaehler)
         _zaehler += 1
     _folge
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Mitmachen · Countdown
+
+    Zähle mit einer `while`-Schleife von 5 bis 1 herunter.
+
+    Ergänze in der Codezelle den Wert, der an die Liste angehängt wird. Der Zähler wird mit `_zahl -= 1` bereits in jedem Durchlauf verkleinert.
+    """)
+    return
+
+
+@app.cell
+def _():
+    _zahl = 5
+    _folge = []
+    while _zahl > 0:
+        _folge.append(0)
+        _zahl -= 1
+    countdown_antwort = _folge
+    countdown_antwort
+    return (countdown_antwort,)
+
+
+@app.cell(hide_code=True)
+def _(countdown_antwort, pruefhinweis):
+    _offen = countdown_antwort == [0, 0, 0, 0, 0]
+    _richtig = countdown_antwort == [5, 4, 3, 2, 1]
+    pruefhinweis(
+        None if _offen else _richtig,
+        "Countdown",
+        "Die Liste enthält 5, 4, 3, 2, 1."
+        if _richtig
+        else "Hänge den aktuellen Zähler an und verringere ihn in jedem Durchlauf um 1.",
+    )
     return
 
 
@@ -405,37 +450,118 @@ def _(pruefhinweis, punkte_antwort):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Mitmachen · Countdown
+    ## Listen und Dictionaries
 
-    Zähle mit einer `while`-Schleife von 5 bis 1 herunter.
+    Zwei Datenstrukturen sammeln mehrere Werte:
 
-    Ergänze in der Codezelle den Wert, der an die Liste angehängt wird. Vergiss nicht, den Zähler pro Durchlauf zu verkleinern.
+    | | Liste | Dictionary |
+    | --- | --- | --- |
+    | Schreibweise | `["Brot", "Milch"]` | `{"Brot": 2.2, "Milch": 1.1}` |
+    | Zugriff über | Position (Index ab 0) | Schlüssel |
+    | Ergänzen | `liste.append(wert)` | `preise[schluessel] = wert` |
+
+    Listen kennst du aus Kurstag 1. Ein **Dictionary** ordnet jedem Schlüssel einen Wert zu, wie ein Wörterbuch.
+
+    **Ausprobieren:** Hänge in der nächsten Zelle ein weiteres Produkt an.
     """)
     return
 
 
 @app.cell
 def _():
-    _zahl = 5
-    _folge = []
-    while _zahl > 0:
-        _folge.append(0)
-        _zahl -= 1
-    countdown_antwort = _folge
-    countdown_antwort
-    return (countdown_antwort,)
+    _einkauf = ["Brot", "Milch", "Äpfel"]
+    _einkauf.append("Käse")
+    (_einkauf[0], _einkauf[-1], len(_einkauf))
+    return
 
 
 @app.cell(hide_code=True)
-def _(countdown_antwort, pruefhinweis):
-    _offen = countdown_antwort == [0, 0, 0, 0, 0]
-    _richtig = countdown_antwort == [5, 4, 3, 2, 1]
+def _(mo):
+    mo.md("""
+    ### Ein Dictionary anlegen und lesen
+
+    In eckigen Klammern steht der **Schlüssel**, nicht die Position. Eine Zuweisung ändert einen Wert oder legt einen neuen Schlüssel an. `in` prüft, ob es einen Schlüssel gibt.
+    """)
+    return
+
+
+@app.cell
+def _():
+    _preise = {"Brot": 2.2, "Milch": 1.1}
+    _preise["Brot"] = 2.5
+    _preise["Käse"] = 3.4
+    (_preise["Brot"], "Milch" in _preise, _preise)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ### Über ein Dictionary laufen
+
+    `items()` liefert Schlüssel und Wert zusammen. `values()` liefert nur die Werte.
+    """)
+    return
+
+
+@app.cell
+def _():
+    _preise = {"Brot": 2.5, "Milch": 1.1, "Käse": 3.4}
+    _zeilen = []
+    for _produkt, _preis in _preise.items():
+        _zeilen.append(f"{_produkt}: {_preis:.2f} Euro")
+    _zeilen
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Mitmachen · Einkaufszettel
+
+    1. Ergänze `"Käse"` mit dem Preis `3.4`.
+    2. Ändere den Preis für Brot auf `2.5`.
+    3. Ersetze in der Schleife die `0` in `_summe += 0`, damit alle Preise addiert werden.
+    """)
+    return
+
+
+@app.cell
+def _():
+    _preise = {"Apfel": 0.5, "Brot": 2.2, "Milch": 1.1}
+    # 1. Ergänze hier "Käse" mit dem Preis 3.4.
+
+    # 2. Ändere hier den Preis für Brot auf 2.5.
+
+    # 3. Addiere alle Preise.
+    _summe = 0
+    for _preis in _preise.values():
+        _summe += 0  # Ersetze 0 durch _preis.
+    einkauf_antwort = (dict(_preise), round(_summe, 2))
+    einkauf_antwort
+    return (einkauf_antwort,)
+
+
+@app.cell(hide_code=True)
+def _(einkauf_antwort, pruefhinweis):
+    _preise, _summe = einkauf_antwort
+    _start = {"Apfel": 0.5, "Brot": 2.2, "Milch": 1.1}
+    _ziel = {"Apfel": 0.5, "Brot": 2.5, "Milch": 1.1, "Käse": 3.4}
+    _offen = _preise == _start and _summe == 0
+    if "Käse" not in _preise:
+        _hinweis = 'Lege den neuen Schlüssel an: `_preise["Käse"] = 3.4`.'
+    elif _preise.get("Brot") != 2.5:
+        _hinweis = 'Der Preis für Brot soll 2.5 sein. Weise dem Schlüssel `"Brot"` den neuen Wert zu.'
+    elif _preise != _ziel:
+        _hinweis = "Prüfe die Schreibweise der Schlüssel und die Preise."
+    elif _summe != 7.5:
+        _hinweis = "Addiere in jedem Durchlauf den aktuellen Preis zum Akkumulator."
+    else:
+        _hinweis = "Vier Produkte kosten zusammen 7.50 Euro."
     pruefhinweis(
-        None if _offen else _richtig,
-        "Countdown",
-        "Die Liste enthält 5, 4, 3, 2, 1."
-        if _richtig
-        else "Hänge den aktuellen Zähler an und verringere ihn in jedem Durchlauf um 1.",
+        None if _offen else _preise == _ziel and _summe == 7.5,
+        "Einkaufszettel",
+        _hinweis,
     )
     return
 
@@ -576,6 +702,30 @@ def _(obstwahl):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
+    ## Zusatzteil · Komplexe Zahlen
+
+    Python verwendet `j` für den imaginären Anteil: `2 + 3j`.
+
+    ```python
+    a = complex(3, 4)
+    abs(a)  # Betrag der Zahl
+    ```
+
+    Dieser Ausblick ist keine Voraussetzung für die nächsten Kurstage.
+    """)
+    return
+
+
+@app.cell
+def _():
+    _a = complex(3, 4)
+    (_a, abs(_a), type(_a).__name__)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
     ## Zusatzteil · Eingaben in Zahlen umwandeln
 
     Ein Texteingabefeld liefert Text. `int(...)` wandelt passende Ziffernfolgen in eine ganze Zahl um. Ungültige Eingaben lösen `ValueError` aus; `try` und `except` fangen diesen Fall ab.
@@ -607,38 +757,14 @@ def _(textfeld):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Zusatzteil · Komplexe Zahlen
-
-    Python verwendet `j` für den imaginären Anteil: `2 + 3j`.
-
-    ```python
-    a = complex(3, 4)
-    abs(a)  # Betrag der Zahl
-    ```
-
-    Dieser Ausblick ist keine Voraussetzung für die nächsten Kurstage.
-    """)
-    return
-
-
-@app.cell
-def _():
-    _a = complex(3, 4)
-    (_a, abs(_a), type(_a).__name__)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
     ## Zusatzteil · Ein Bild mit Pillow zuschneiden
 
     Pillow kann Bilder öffnen, zuschneiden, drehen und speichern. Das Beispielbild `pictures/wasserfarben.png` liegt im Kursordner.
 
-    Diesen optionalen Abschnitt mit Pillow starten:
+    Für diesen optionalen Abschnitt Pillow einmalig zum eigenen Projekt hinzufügen und das Bild `pictures/wasserfarben.png` mit in den Projektordner kopieren:
 
     ```sh
-    uvx --with "pillow==12.1.1" --from "marimo==0.25.2" marimo edit kurstag_02_teilnehmende.py
+    uv add "pillow==12.1.1"
     ```
 
     Füge den folgenden Code in eine neue Codezelle ein:
@@ -663,6 +789,7 @@ def _(mo):
 
     - Wann verwendest du `//` und wann `%`?
     - Worin unterscheiden sich `if`, `while` und `for`?
+    - Wann verwendest du eine Liste, wann ein Dictionary?
     - Was verändert sich, wenn du einen Slider oder ein Dropdown auswählst?
     - Welche Übung möchtest du noch einmal bearbeiten?
 

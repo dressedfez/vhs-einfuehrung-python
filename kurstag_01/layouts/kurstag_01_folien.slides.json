@@ -19,18 +19,21 @@
       },
       {},
       {},
-      {
-        "type": "fragment"
-      },
       {},
+      {
+        "showCode": false
+      },
       {
         "showCode": true
       },
       {
-        "showCode": false
+        "type": "fragment"
       },
       {},
       {},
+      {
+        "type": "fragment"
+      },
       {},
       {},
       {},

@@ -59,7 +59,8 @@ def _(mo):
     from base64 import b64encode as _b64encode
     from pathlib import Path as _Path
 
-    _logo_data = _b64encode(_Path("public/vhs-dresden-logo.png").read_bytes()).decode("ascii")
+    _logo_pfad = mo.notebook_dir() / "public" / "vhs-dresden-logo.png"
+    _logo_data = _b64encode(_logo_pfad.read_bytes()).decode("ascii")
     _cover_html = """
     <style>
       .vhs-kursstart { box-sizing: border-box; display: block; min-height: 440px; padding: 2.2rem 2.5rem; overflow: hidden; position: relative; border: 1px solid #d7e3ef; border-left: 10px solid #082f5b; border-radius: 24px; background: radial-gradient(circle at 92% 8%, rgba(255, 184, 40, .22) 0 15%, transparent 15.5%), linear-gradient(125deg, #fbfdff 0%, #f0f5fb 58%, #e4eef7 100%); color: #102f51; font-family: system-ui, sans-serif; }
@@ -105,7 +106,8 @@ def _(mo):
     1. **Rechnen:** Operatoren und Reihenfolge verstehen.
     2. **Entscheiden:** Bedingungen mit `if`, `elif` und `else` schreiben.
     3. **Wiederholen:** `while` und `for` passend einsetzen.
-    4. **Interaktiv werden:** Eingaben mit marimo-Elementen verknüpfen.
+    4. **Sammeln:** Werte in Listen und Dictionaries speichern.
+    5. **Interaktiv werden:** Eingaben mit marimo-Elementen verknüpfen.
 
     **Zusatzteil:** Schleifensteuerung, List Comprehensions und komplexe Zahlen.
     """)
@@ -132,19 +134,14 @@ def _(mo):
     mo.md("""
     ## Das Notebook öffnen
 
-    Im Terminal im Ordner `kurstag_02`:
+    Im eigenen Projektordner aus Kurstag 1 ist marimo bereits installiert.
+    Die Datei `kurstag_02_teilnehmende.py` in den Projektordner kopieren und starten:
 
     ```sh
-    uv run --script kurstag_02_folien.py
+    uv run marimo edit kurstag_02_teilnehmende.py
     ```
 
-    Für die Folienansicht mit editierbarem Python-Code:
-
-    ```sh
-    uvx --from "marimo==0.25.2" marimo edit kurstag_02_folien.py
-    ```
-
-    Mit den Pfeiltasten blättern. **C** öffnet den Code der aktuellen Zelle; **Shift+Enter** führt sie aus.
+    Eine Codezelle mit **Shift+Enter** ausführen. Die Rückmeldung unter einer Übung aktualisiert sich automatisch.
     """)
     return
 
@@ -195,7 +192,7 @@ def _(beispiel):
 
 @app.cell(hide_code=True)
 def _(beispiel):
-    beispiel('Klammern machen die Reihenfolge sichtbar', 'Potenzieren kommt vor Multiplikation und Division; diese kommen vor Addition und Subtraktion.\n\nKlammern zeigen die gewünschte Reihenfolge ausdrücklich.', 'ergebnis = (2 + 3 * 4, (2 + 3) * 4, 2 ** 3 ** 2)', (14, 20, 512))
+    beispiel('Klammern machen die Reihenfolge sichtbar', 'Potenzieren kommt vor Multiplikation und Division; diese kommen vor Addition und Subtraktion.\n\nMehrere Potenzen rechnet Python von rechts nach links: `2 ** 3 ** 2` ist `2 ** 9`.\n\nKlammern zeigen die gewünschte Reihenfolge ausdrücklich.', 'ergebnis = (2 + 3 * 4, (2 + 3) * 4, 2 ** 3 ** 2)', (14, 20, 512))
     return
 
 
@@ -468,6 +465,20 @@ def _(beispiel):
 
 
 @app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Mitmachen · Countdown
+
+    Zähle mit einer `while`-Schleife von 5 bis 1 herunter und sammle die Zahlen in einer Liste.
+
+    - Womit startet der Zähler?
+    - Welcher Wert wird in jedem Durchlauf angehängt?
+    - Wie sorgst du dafür, dass die Schleife endet?
+    """)
+    return
+
+
+@app.cell(hide_code=True)
 def _(beispiel):
     beispiel(
         'Lösung · Countdown',
@@ -491,30 +502,6 @@ def _(mo):
 
     **Sicherer Einstieg:** mit kleinem Startwert und kurzer Schleife ausprobieren.
     """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(beispiel):
-    beispiel('`break` und `continue`', '`break` beendet die Schleife sofort. `continue` überspringt den Rest des aktuellen Durchlaufs und beginnt den nächsten.', 'ausgabe = []\nfor zahl in range(1, 7):\n    if zahl == 4:\n        continue\n    if zahl == 6:\n        break\n    ausgabe.append(zahl)\nausgabe', [1, 2, 3, 5])
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ## Zusatzteil · `while-else`
-
-    Der `else`-Zweig einer `while`-Schleife läuft, wenn die Bedingung falsch wird.
-
-    Wird die Schleife mit `break` beendet, läuft der `else`-Zweig nicht.
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(beispiel):
-    beispiel('Schleife normal beenden', 'Hier wird der `else`-Zweig ausgeführt, weil `zahl < 3` schließlich falsch wird.', 'zahl = 0\nwhile zahl < 3:\n    zahl += 1\nelse:\n    status = "Bedingung wurde falsch"\n(zahl, status)', (3, 'Bedingung wurde falsch'))
     return
 
 
@@ -547,7 +534,131 @@ def _(beispiel):
 
 @app.cell(hide_code=True)
 def _(beispiel):
-    beispiel('Mit einer Schleife summieren', 'Ein **Akkumulator** sammelt ein Zwischenergebnis. Er wird vor der Schleife auf den Startwert gesetzt und in jedem Durchlauf aktualisiert.', 'punkte = [12, 8, 15, 5]\nsumme = 0\nfor punkt in punkte:\n    summe += punkt\nsumme', 40)
+    beispiel('Mit einer Schleife summieren', 'Ein **Akkumulator** sammelt ein Zwischenergebnis. Er wird vor der Schleife auf den Startwert gesetzt und in jedem Durchlauf aktualisiert.', 'zahlen = list(range(1, 6))\nsumme = 0\nfor zahl in zahlen:\n    summe += zahl\n(zahlen, summe)', ([1, 2, 3, 4, 5], 15))
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Mitmachen · Punkte summieren
+
+    Nutze eine `for`-Schleife und einen Akkumulator, um die Punkte zu addieren:
+
+    ```python
+    punkte = [12, 8, 15, 5]
+    ```
+
+    Ändere danach einen Listenwert und führe die Zelle erneut aus.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(beispiel):
+    beispiel('Lösung · Punkte summieren', 'Starte mit `0` und addiere in jedem Durchlauf den aktuellen Wert.', 'punkte = [12, 8, 15, 5]\nsumme = 0\nfor punkt in punkte:\n    summe += punkt\nsumme', 40)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Listen und Dictionaries
+
+    Zwei Datenstrukturen sammeln mehrere Werte:
+
+    | | Liste | Dictionary |
+    | --- | --- | --- |
+    | Schreibweise | `["Brot", "Milch"]` | `{"Brot": 2.2, "Milch": 1.1}` |
+    | Zugriff über | Position (Index ab 0) | Schlüssel |
+    | Ergänzen | `liste.append(wert)` | `preise[schluessel] = wert` |
+
+    Listen kennst du aus Kurstag 1. Ein **Dictionary** ordnet jedem Schlüssel einen Wert zu, wie ein Wörterbuch.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(beispiel):
+    beispiel(
+        'Eine Liste wiederholen',
+        'Die Reihenfolge zählt. `[0]` ist das erste, `[-1]` das letzte Element; `len` zählt die Elemente.',
+        'einkauf = ["Brot", "Milch", "Äpfel"]\neinkauf.append("Käse")\n(einkauf[0], einkauf[-1], len(einkauf))',
+        ('Brot', 'Käse', 4),
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(beispiel):
+    beispiel(
+        'Ein Dictionary anlegen und lesen',
+        'In eckigen Klammern steht der **Schlüssel**, nicht die Position. Eine Zuweisung ändert einen Wert oder legt einen neuen Schlüssel an. `in` prüft, ob es einen Schlüssel gibt.',
+        'preise = {"Brot": 2.2, "Milch": 1.1}\npreise["Brot"] = 2.5\npreise["Käse"] = 3.4\n(preise["Brot"], "Milch" in preise, preise)',
+        (2.5, True, {'Brot': 2.5, 'Milch': 1.1, 'Käse': 3.4}),
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(beispiel):
+    beispiel(
+        'Über ein Dictionary laufen',
+        '`items()` liefert Schlüssel und Wert zusammen. `values()` liefert nur die Werte.',
+        'preise = {"Brot": 2.5, "Milch": 1.1, "Käse": 3.4}\nzeilen = []\nfor produkt, preis in preise.items():\n    zeilen.append(f"{produkt}: {preis:.2f} Euro")\nzeilen',
+        ['Brot: 2.50 Euro', 'Milch: 1.10 Euro', 'Käse: 3.40 Euro'],
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Mitmachen · Einkaufszettel
+
+    ```python
+    preise = {"Apfel": 0.5, "Brot": 2.2, "Milch": 1.1}
+    ```
+
+    1. Ergänze `"Käse"` mit dem Preis `3.4`.
+    2. Ändere den Preis für Brot auf `2.5`.
+    3. Berechne mit einer `for`-Schleife und einem Akkumulator die Summe aller Preise.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(beispiel):
+    beispiel(
+        'Lösung · Einkaufszettel',
+        'Neue und geänderte Werte werden gleich zugewiesen. Die Schleife über `values()` addiert alle Preise. Für die Anzeige runden wir auf zwei Nachkommastellen.',
+        'preise = {"Apfel": 0.5, "Brot": 2.2, "Milch": 1.1}\npreise["Käse"] = 3.4\npreise["Brot"] = 2.5\nsumme = 0\nfor preis in preise.values():\n    summe += preis\nround(summe, 2)',
+        7.5,
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(beispiel):
+    beispiel('Zusatzteil · `break` und `continue`', '`break` beendet die Schleife sofort. `continue` überspringt den Rest des aktuellen Durchlaufs und beginnt den nächsten.', 'ausgabe = []\nfor zahl in range(1, 7):\n    if zahl == 4:\n        continue\n    if zahl == 6:\n        break\n    ausgabe.append(zahl)\nausgabe', [1, 2, 3, 5])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Zusatzteil · `while-else`
+
+    Der `else`-Zweig einer `while`-Schleife läuft, wenn die Bedingung falsch wird.
+
+    Wird die Schleife mit `break` beendet, läuft der `else`-Zweig nicht.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(beispiel):
+    beispiel('Schleife normal beenden', 'Hier wird der `else`-Zweig ausgeführt, weil `zahl < 3` schließlich falsch wird.', 'zahl = 0\nwhile zahl < 3:\n    zahl += 1\nelse:\n    status = "Bedingung wurde falsch"\n(zahl, status)', (3, 'Bedingung wurde falsch'))
     return
 
 
@@ -572,7 +683,7 @@ def _(beispiel):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Eine Sammlung nicht während der Schleife ändern
+    ## Zusatzteil · Eine Sammlung nicht während der Schleife ändern
 
     Entfernst du Elemente aus einer Liste, über die du gerade läufst, können Elemente übersprungen werden.
 
@@ -606,28 +717,6 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(beispiel):
     beispiel('Quadratzahlen bilden', 'Der Ausdruck vor `for` wird für jedes Element berechnet.', 'quadrate = [zahl**2 for zahl in range(1, 6)]\nquadrate', [1, 4, 9, 16, 25])
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ## Mitmachen · Punkte summieren
-
-    Nutze eine `for`-Schleife und einen Akkumulator, um die Punkte zu addieren:
-
-    ```python
-    punkte = [12, 8, 15, 5]
-    ```
-
-    Ändere danach einen Listenwert und führe die Zelle erneut aus.
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(beispiel):
-    beispiel('Lösung · Punkte summieren', 'Starte mit `0` und addiere in jedem Durchlauf den aktuellen Wert.', 'punkte = [12, 8, 15, 5]\nsumme = 0\nfor punkt in punkte:\n    summe += punkt\nsumme', 40)
     return
 
 
@@ -813,10 +902,10 @@ def _(mo):
 
     Pillow kann Bilder öffnen, zuschneiden, drehen und speichern. Dieses Beispiel nutzt das Bild `pictures/wasserfarben.png`.
 
-    Für diesen optionalen Abschnitt marimo mit Pillow starten:
+    Für diesen optionalen Abschnitt Pillow einmalig zum eigenen Projekt hinzufügen:
 
     ```sh
-    uvx --with "pillow==12.1.1" --from "marimo==0.25.2" marimo edit kurstag_02_teilnehmende.py
+    uv add "pillow==12.1.1"
     ```
 
     ```python
@@ -840,6 +929,7 @@ def _(mo):
     - `/`, `//` und `%` beantworten unterschiedliche Rechenfragen.
     - Vergleiche ergeben `True` oder `False`.
     - `if` wählt einen Zweig, `while` wiederholt bis zu einer Bedingung, `for` verarbeitet eine Folge.
+    - Listen speichern Werte der Reihe nach; Dictionaries ordnen Schlüsseln Werte zu.
     - marimo-Elemente stellen Werte bereit; abhängige Zellen reagieren darauf.
 
     **Abschlussrunde:** Welche Aufgabe wurde klarer, nachdem du das Ergebnis ausgeführt hast?

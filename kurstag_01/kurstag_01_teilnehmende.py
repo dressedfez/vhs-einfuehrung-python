@@ -54,7 +54,7 @@ def _(mo):
 
     ## So arbeitest du mit dem Notebook
 
-    - Starte es mit `marimo edit kurstag_01_teilnehmende.py`.
+    - Im eigenen Projektordner einmalig `uv add "marimo==0.25.2"` ausführen, dann starten mit `uv run marimo edit kurstag_01_teilnehmende.py`.
     - Bearbeite die sichtbaren Python-Zellen und führe sie mit **Shift+Enter** aus.
     - **Neutral:** noch offen · **Orange:** Hinweis beachten · **Grün:** Prüfung bestanden.
     - `None` ist ein Platzhalter für eine noch offene Antwort. Ersetze ihn durch deinen Code.
@@ -93,11 +93,11 @@ def _(mo):
     mo.md(r"""
     ## Python starten
 
-    Im Terminal im Ordner `kurstag_01`:
+    Im Terminal:
 
     ```sh
     uv python install 3.13
-    uv run --python 3.13 python
+    uv run --no-project --python 3.13 python
     ```
 
     Bei `>>>` eingeben: `2 + 3` und mit Enter ausführen.
@@ -146,9 +146,10 @@ def _(mo):
 
 @app.cell
 def _():
-    _anzahl = 10
-    _ergebnis = _anzahl + 1
-    _ergebnis
+    # Ändere die Zahl und führe die Zelle erneut aus.
+    anzahl_teilnehmende = 10
+    anzahl_nach_anmeldung = anzahl_teilnehmende + 1
+    anzahl_nach_anmeldung
     return
 
 
@@ -343,7 +344,8 @@ def _(mo):
 
 @app.cell
 def _():
-    _text = "Hallo!\n    Willkommen im Python-Kurs."
+    _text = """Hallo!
+    Willkommen im Python-Kurs."""
     _ergebnis = _text
     _ergebnis
     return
@@ -468,7 +470,7 @@ def _(mo):
     mo.md(r"""
     ## Mitmachen · Mein Kursprofil
 
-    **Basis:** Ergänze die vorbereitete Codezelle direkt darunter:
+    **Basis:** Ergänze die vorbereitete Codezelle direkt darunter. Die drei Werte sind dort schon gespeichert:
 
     ```python
     profil_name = "Ada"
@@ -476,9 +478,10 @@ def _(mo):
     profil_preis = 3.5
     ```
 
-    Erzeuge einen f-String mit Name, Kursanzahl und Preis.
+    Speichere in `profil_text` einen f-String mit Name, Kursanzahl und Preis.
+    Zeige den Preis mit zwei Nachkommastellen (`:.2f`), also als `3.50`.
 
-    **Vertiefung:** Berechne den Gesamtpreis als Text mit genau zwei Nachkommastellen, ohne Währungsangabe.
+    **Vertiefung:** Speichere in `profil_gesamtpreis` den Gesamtpreis als Text mit genau zwei Nachkommastellen, ohne Währungsangabe (zum Beispiel `"12.00"`).
 
     **Zu zweit:** Vor dem Ausführen gegenseitig das Ergebnis erklären.
     """)
@@ -488,21 +491,29 @@ def _(mo):
 @app.cell
 def _():
     # Übung 2: Ersetze None durch einen f-String mit den drei Werten.
-    _profil_name = "Ada"
-    _profil_kurse = 2
-    _profil_preis = 3.5
-    _profil_text = None
+    # Zeige den Preis mit :.2f, also als 3.50.
+    profil_name = "Ada"
+    profil_kurse = 2
+    profil_preis = 3.5
+    profil_text = None
     # Bonus: Gesamtpreis als Text mit genau zwei Nachkommastellen (ohne Euro).
-    _profil_gesamtpreis = None
+    profil_gesamtpreis = None
     profil_antwort = (
-        _profil_name,
-        _profil_kurse,
-        _profil_preis,
-        _profil_text,
-        _profil_gesamtpreis,
+        profil_name,
+        profil_kurse,
+        profil_preis,
+        profil_text,
+        profil_gesamtpreis,
     )
-    (_profil_text, _profil_gesamtpreis)
-    return (profil_antwort,)
+    (profil_text, profil_gesamtpreis)
+    return (
+        profil_antwort,
+        profil_gesamtpreis,
+        profil_kurse,
+        profil_name,
+        profil_preis,
+        profil_text,
+    )
 
 
 @app.cell(hide_code=True)
@@ -684,12 +695,13 @@ def _(mo):
 
 @app.cell
 def _():
-    # Übung 3: Trage drei Lieblingsgerichte in die Liste ein.
+    # Übung 3, Schritt 1: Trage drei Lieblingsgerichte in die Liste ein.
     _gerichte = []
-    # Lies das erste und letzte der ursprünglichen drei Gerichte aus.
+    # Schritt 2: Lies das erste und das letzte der drei Gerichte aus.
     _erstes = None
     _letztes = None
-    # Ergänze erst danach einen append-Aufruf für ein viertes Gericht.
+    # Schritt 3: Hänge hier, vor der Antwortzeile, ein viertes Gericht an.
+
     gerichte_antwort = (_gerichte.copy(), _erstes, _letztes)
     (_gerichte, _erstes, _letztes)
     return (gerichte_antwort,)

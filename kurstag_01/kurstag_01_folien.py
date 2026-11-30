@@ -10,7 +10,7 @@
 
 import marimo
 
-__generated_with = "0.25.2"
+__generated_with = "0.26.0"
 app = marimo.App(
     width="medium",
     layout_file="layouts/kurstag_01_folien.slides.json",
@@ -49,7 +49,7 @@ def _(mo):
 def _(mo):
     import pprint as _pprint
 
-    def beispiel(titel, erklaerung, code, ergebnis):
+    def beispiel(titel, erklaerung, code, ergebnis, ergebnis_zeigen=True):
         inhalt = mo.vstack(
             [
                 mo.md(f"## {titel}"),
@@ -59,10 +59,16 @@ def _(mo):
                         mo.vstack(
                             [
                                 mo.md(f"```python\n{code}\n```"),
-                                mo.md(
-                                    f"**Ergebnis:**\n\n```text\n{_pprint.pformat(ergebnis, width=72, compact=True, sort_dicts=False)}\n```"
-                                ),
                             ]
+                            + (
+                                [
+                                    mo.md(
+                                        f"**Ergebnis:**\n\n```text\n{_pprint.pformat(ergebnis, width=72, compact=True, sort_dicts=False)}\n```"
+                                    )
+                                ]
+                                if ergebnis_zeigen
+                                else []
+                            )
                         ),
                     ],
                     widths=[2, 3],
@@ -86,7 +92,14 @@ def _(mo):
             f'<div class="vhs-beispiel">{inhalt.text}</div>'
         )
 
-    return (beispiel,)
+    def beispiel_ergebnis(ergebnis):
+        # Ergebnis separat, z. B. als Fragment nach dem Weiterblättern.
+        _ausgabe = _pprint.pformat(
+            ergebnis, width=72, compact=True, sort_dicts=False
+        )
+        return mo.md(f"**Ergebnis:**\n\n```text\n{_ausgabe}\n```")
+
+    return beispiel, beispiel_ergebnis
 
 
 @app.cell(hide_code=True)
@@ -94,7 +107,8 @@ def _(mo):
     from base64 import b64encode as _b64encode
     from pathlib import Path as _Path
 
-    _logo_data = _b64encode(_Path("public/vhs-dresden-logo.png").read_bytes()).decode("ascii")
+    _logo_pfad = mo.notebook_dir() / "public" / "vhs-dresden-logo.png"
+    _logo_data = _b64encode(_logo_pfad.read_bytes()).decode("ascii")
     _cover_html = """
     <style>
       .vhs-kursstart { box-sizing: border-box; display: block; min-height: 440px; padding: 2.2rem 2.5rem; overflow: hidden; position: relative; border: 1px solid #d7e3ef; border-left: 10px solid #082f5b; border-radius: 24px; background: radial-gradient(circle at 92% 8%, rgba(255, 184, 40, .22) 0 15%, transparent 15.5%), linear-gradient(125deg, #fbfdff 0%, #f0f5fb 58%, #e4eef7 100%); color: #102f51; font-family: system-ui, sans-serif; }
@@ -129,7 +143,6 @@ def _(mo):
     </section>
     """
     mo.Html(_cover_html.replace("__VHS_LOGO__", _logo_data))
-    return
 
 
 @app.cell(hide_code=True)
@@ -144,7 +157,6 @@ def _(mo):
 
     **Zusatzteil nach Lerntempo:** Listen, Ausschnitte und Mengen.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -156,7 +168,7 @@ def _(mo):
     - Nach jeder Aufgabe die Rollen wechseln.
     - Erst vermuten, dann ausführen, dann das Ergebnis erklären.
 
-    **Codeübungen:** Auf der nächsten Folie `C` drücken, Code ergänzen und
+    **Codeübungen:** Auf den Übungsfolien `C` drücken, Code ergänzen und
     mit `Shift+Enter` ausführen. `None` bedeutet hier: noch offen.
     Nutze dafür `marimo edit`, siehe Startanleitung.
 
@@ -164,7 +176,6 @@ def _(mo):
 
     **Schon Erfahrung?** Die Vertiefung bearbeiten und Fragen stellen, die anderen beim Verstehen helfen.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -180,7 +191,6 @@ def _(mo):
 
     **Heute zählt zuerst:** ein funktionierendes Beispiel selbst verändern.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -188,11 +198,11 @@ def _(mo):
     mo.md(r"""
     ## Python starten
 
-    Im Terminal im Ordner `kurstag_01`:
+    Im Terminal:
 
     ```sh
     uv python install 3.13
-    uv run --python 3.13 python
+    uv run --no-project --python 3.13 python
     ```
 
     Bei `>>>` eingeben: `2 + 3` und mit Enter ausführen.
@@ -201,7 +211,6 @@ def _(mo):
 
     **Ohne uv?** Gemeinsam an einem eingerichteten Rechner starten.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -209,22 +218,21 @@ def _(mo):
     mo.md(r"""
     ## Das Notebook öffnen
 
-    Im Terminal im Ordner `kurstag_01`:
+    Im eigenen Projektordner marimo einmalig hinzufügen:
 
     ```sh
-    marimo run kurstag_01_folien.py
+    uv add "marimo==0.25.2"
     ```
 
-    Zum Bearbeiten und Live-Coding:
+    Danach das Arbeitsheft zum Bearbeiten öffnen:
 
     ```sh
-    marimo edit kurstag_01_folien.py
+    uv run marimo edit kurstag_01_teilnehmende.py
     ```
 
     **marimo führt abhängige Zellen erneut aus**, wenn sich ein verwendeter Wert ändert.
     Jeden Namen deshalb nur in einer Zelle definieren.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -245,7 +253,6 @@ def _(mo):
     Eine Zuweisung kann diesen Namen an ein anderes Objekt binden.
     ///
     """)
-    return
 
 
 @app.cell
@@ -260,7 +267,6 @@ def _(mo):
         "berechnet den Wert nach einer weiteren Anmeldung.\n\n"
         f"**Nach einer Anmeldung:** {anzahl_nach_anmeldung} Teilnehmende"
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -278,7 +284,24 @@ def _(mo):
     Python erlaubt auch viele Unicode-Buchstaben, beispielsweise Umlaute.
     Für unsere Beispiele verwenden wir einfache Namen wie `anzahl_karten`.
     """)
-    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Gute Namen erklären den Code
+
+    | Wenig aussagekräftig | Verständlich |
+    | --- | --- |
+    | `x = 10` | `anzahl_teilnehmende = 10` |
+    | `b = 2.5` | `preis_pro_karte = 2.5` |
+
+    /// tip | Namenskonventionen
+    Verständliche Namen in Kleinbuchstaben mit Unterstrichen (`snake_case`).
+    Konstanten schreibt man üblicherweise groß: `MAX_TEILNEHMER = 12`.
+    Python verhindert eine spätere Änderung dadurch nicht.
+    ///
+    """)
 
 
 @app.cell(hide_code=True)
@@ -301,52 +324,6 @@ def _(mo):
 
     **Vertiefung:** Sind `name` und `Name` derselbe Name?
     """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    /// tip | Gemeinsam besprechen
-    - Verrät der erste Name, dass der Wert ein Vorname ist?
-    - Verrät der zweite Name, dass der Wert eine Kursanzahl ist?
-    - Sind die Namen gültig und in `snake_case` geschrieben?
-    - Ist die Ausgabe weiterhin `("Frank", 3)`?
-
-    Verschiedene verständliche Namen sind möglich.
-    ///
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## Gute Namen erklären den Code
-
-    | Wenig aussagekräftig | Verständlich |
-    | --- | --- |
-    | `x = 10` | `anzahl_teilnehmende = 10` |
-    | `b = 2.5` | `preis_pro_karte = 2.5` |
-
-    /// tip | Namenskonventionen
-    Verständliche Namen in Kleinbuchstaben mit Unterstrichen (`snake_case`).
-    Konstanten schreibt man üblicherweise groß: `MAX_TEILNEHMER = 12`.
-    Python verhindert eine spätere Änderung dadurch nicht.
-    ///
-    """)
-    return
-
-
-@app.cell
-def _():
-    # Übung 1: a enthält einen Vornamen, b die Anzahl gebuchter Kurse.
-    # Benenne a und b verständlich um – auch in der Ausgabezeile.
-    # Die Werte "Frank" und 3 sollen unverändert bleiben.
-    a = "Frank"
-    b = 3
-    (a, b)  # noqa: B018
-    return
 
 
 @app.cell(hide_code=True)
@@ -365,7 +342,30 @@ def _(mo):
 
     **Jetzt selbst:** Wähle einen verständlichen Namen für die Anzahl freier Kursplätze.
     """)
-    return
+
+
+@app.cell
+def _():
+    # Übung 1: a enthält einen Vornamen, b die Anzahl gebuchter Kurse.
+    # Benenne a und b verständlich um – auch in der Ausgabezeile.
+    # Die Werte "Frank" und 3 sollen unverändert bleiben.
+    a = "Frank"
+    b = 3
+    (a, b)  # noqa: B018
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    /// tip | Gemeinsam besprechen
+    - Verrät der erste Name, dass der Wert ein Vorname ist?
+    - Verrät der zweite Name, dass der Wert eine Kursanzahl ist?
+    - Sind die Namen gültig und in `snake_case` geschrieben?
+    - Ist die Ausgabe weiterhin `("Frank", 3)`?
+
+    Verschiedene verständliche Namen sind möglich.
+    ///
+    """)
 
 
 @app.cell(hide_code=True)
@@ -386,7 +386,6 @@ def _(mo):
 
     Mit `type(wert)` kannst du den Typ nachschlagen.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -397,8 +396,13 @@ def _(beispiel):
         "Erst vorhersagen: Was unterscheidet die beiden Ergebnisse?\n\nAnführungszeichen machen aus einer Ziffernfolge einen Text.",
         '_ergebnis = (2 + 3, "2" + "3")',
         _ergebnis,
+        ergebnis_zeigen=False,
     )
-    return
+
+
+@app.cell(hide_code=True)
+def _(beispiel_ergebnis):
+    beispiel_ergebnis((2 + 3, "2" + "3"))
 
 
 @app.cell(hide_code=True)
@@ -412,7 +416,6 @@ def _(beispiel):
         '_vorname = "Ada"\n_begruessung = "Hallo, " + _vorname\n_ergebnis = _begruessung',
         _ergebnis,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -426,7 +429,6 @@ def _(beispiel):
         '_karten = 2\n_preis = 3.5\n_ergebnis = f"{_karten} Karten zu je {_preis:.2f} Euro"',
         _ergebnis,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -440,7 +442,6 @@ def _(beispiel):
         '_text = """Hallo!\nWillkommen im Python-Kurs."""\n_ergebnis = _text',
         _ergebnis,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -452,7 +453,6 @@ def _(beispiel):
         "_ergebnis = (type(3).__name__, 10**100)",
         _ergebnis,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -464,7 +464,6 @@ def _(beispiel):
         "_ergebnis = (2.5, 1 / 127, 0.1 + 0.2)",
         _ergebnis,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -478,7 +477,6 @@ def _(beispiel):
         "import math as _math\n_ergebnis = (_math.pi, _math.e)",
         _ergebnis,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -490,7 +488,6 @@ def _(beispiel):
         '_ergebnis = (int("12"), float("3.14"), str(12), int(3.9))',
         _ergebnis,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -502,7 +499,6 @@ def _(beispiel):
         '_ergebnis = (3 == 3, 3 == "3", 5 > 2)',
         _ergebnis,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -510,7 +506,7 @@ def _(mo):
     mo.md(r"""
     ## Mitmachen · Mein Kursprofil
 
-    **Basis:** Ergänze die vorbereitete Codezelle auf der nächsten Folie:
+    **Basis:** Ergänze die vorbereitete Codezelle auf der nächsten Folie. Die drei Werte sind dort schon gespeichert:
 
     ```python
     profil_name = "Ada"
@@ -518,32 +514,33 @@ def _(mo):
     profil_preis = 3.5
     ```
 
-    Erzeuge einen f-String mit Name, Kursanzahl und Preis.
+    Speichere in `profil_text` einen f-String mit Name, Kursanzahl und Preis.
+    Zeige den Preis mit zwei Nachkommastellen (`:.2f`), also als `3.50`.
 
-    **Vertiefung:** Berechne den Gesamtpreis und zeige ihn mit zwei Nachkommastellen.
+    **Vertiefung:** Speichere in `profil_gesamtpreis` den Gesamtpreis als Text mit genau zwei Nachkommastellen, ohne Währungsangabe (zum Beispiel `"12.00"`).
 
     **Zu zweit:** Vor dem Ausführen gegenseitig das Ergebnis erklären.
     """)
-    return
 
 
 @app.cell
 def _():
     # Übung 2: Ersetze None durch einen f-String mit den drei Werten.
-    _profil_name = "Ada"
-    _profil_kurse = 2
-    _profil_preis = 3.5
-    _profil_text = None
+    # Zeige den Preis mit :.2f, also als 3.50.
+    profil_name = "Ada"
+    profil_kurse = 2
+    profil_preis = 3.5
+    profil_text = None
     # Bonus: Gesamtpreis als Text mit genau zwei Nachkommastellen (ohne Euro).
-    _profil_gesamtpreis = None
+    profil_gesamtpreis = None
     profil_antwort = (
-        _profil_name,
-        _profil_kurse,
-        _profil_preis,
-        _profil_text,
-        _profil_gesamtpreis,
+        profil_name,
+        profil_kurse,
+        profil_preis,
+        profil_text,
+        profil_gesamtpreis,
     )
-    (_profil_text, _profil_gesamtpreis)  # noqa: B018
+    (profil_text, profil_gesamtpreis)  # noqa: B018
     return (profil_antwort,)
 
 
@@ -586,7 +583,6 @@ def _(mo, profil_antwort, pruefhinweis):
             ),
         ]
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -595,15 +591,15 @@ def _(beispiel):
     _kurse = 2
     _preis = 3.5
     _ergebnis = (
-        f"{_name}: {_kurse} Kurse, insgesamt {_kurse * _preis:.2f} Euro"
+        f"{_name} bucht {_kurse} Kurse zu je {_preis:.2f} Euro.",
+        f"{_kurse * _preis:.2f}",
     )
     beispiel(
         "Eine mögliche Lösung",
-        "Vergleiche mit deiner Lösung. Andere verständliche Namen und Formulierungen sind ebenfalls möglich.",
-        '_name = "Ada"\n_kurse = 2\n_preis = 3.5\n_ergebnis = f"{_name}: {_kurse} Kurse, insgesamt {_kurse * _preis:.2f} Euro"',
+        "Vergleiche mit deiner Lösung. Andere Formulierungen sind ebenfalls möglich, solange Name, Kursanzahl und `3.50` im Text stehen.\n\n**Vertiefung:** Der Gesamtpreis ist ein Text ohne Währungsangabe.",
+        'profil_text = f"{profil_name} bucht {profil_kurse} Kurse zu je {profil_preis:.2f} Euro."\nprofil_gesamtpreis = f"{profil_kurse * profil_preis:.2f}"',
         _ergebnis,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -621,7 +617,6 @@ def _(mo):
     **Als Nächstes:** Mehrere Werte gemeinsam speichern.
     Der folgende Zusatzteil kann auch beim Nacharbeiten bearbeitet werden.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -642,7 +637,6 @@ def _(mo):
 
     Eine leere Liste: `[]` oder `list()`.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -658,7 +652,6 @@ def _(beispiel):
         '_kurse = ["Python", "Julia", "Python"]\n_kurse.append("Datenanalyse")\n_kurse.remove("Python")\n_entfernt = _kurse.pop()\n_ergebnis = (_kurse, _entfernt)',
         _ergebnis,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -666,12 +659,11 @@ def _(beispiel):
     _sprachen = ["Python", "Julia", "TypeScript"]
     _ergebnis = (_sprachen[0], _sprachen[-1], len(_sprachen))
     beispiel(
-        "Positionen beginnen bei null",
+        "Positionen beginnen bei 0",
         "Bei drei Elementen sind die Indizes `0`, `1` und `2`.\n\n`-1` bezeichnet das letzte Element; `len` liefert die Länge.",
         '_sprachen = ["Python", "Julia", "TypeScript"]\n_ergebnis = (_sprachen[0], _sprachen[-1], len(_sprachen))',
         _ergebnis,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -684,7 +676,6 @@ def _(beispiel):
         "_zahlen = [1, 2, 3, 4, 5, 6]\n_ergebnis = (_zahlen[0:3], _zahlen[::2], _zahlen[::-1])",
         _ergebnis,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -702,17 +693,17 @@ def _(mo):
 
     **Tipp:** Slicing funktioniert auch direkt mit Strings.
     """)
-    return
 
 
 @app.cell
 def _():
-    # Übung 3: Trage drei Lieblingsgerichte in die Liste ein.
+    # Übung 3, Schritt 1: Trage drei Lieblingsgerichte in die Liste ein.
     _gerichte = []
-    # Lies das erste und letzte der ursprünglichen drei Gerichte aus.
+    # Schritt 2: Lies das erste und das letzte der drei Gerichte aus.
     _erstes = None
     _letztes = None
-    # Ergänze erst danach einen append-Aufruf für ein viertes Gericht.
+    # Schritt 3: Hänge hier, vor der Antwortzeile, ein viertes Gericht an.
+
     gerichte_antwort = (_gerichte.copy(), _erstes, _letztes)
     (_gerichte, _erstes, _letztes)  # noqa: B018
     return (gerichte_antwort,)
@@ -740,7 +731,6 @@ def _(gerichte_antwort, pruefhinweis):
         if _richtig
         else "Beginne mit drei Gerichten, lies das erste und letzte aus und hänge anschließend ein viertes Gericht an.",
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -756,6 +746,7 @@ def _(beispiel):
         '_wort = "ANNA"\n_zahlen = list(range(1, 101))\n_ungerade = _zahlen[::2]\n_gerade = _zahlen[1::2]\n_ergebnis = (_wort == _wort[::-1], _ungerade[:5], _gerade[:5])',
         _ergebnis,
     )
+
     return
 
 
@@ -778,7 +769,6 @@ def _(mo):
     `set()` erzeugt eine leere Menge. `{}` erzeugt ein Dictionary.
     ///
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -794,7 +784,6 @@ def _(beispiel):
         '_sprachen = set()\n_sprachen.add("Python")\n_sprachen.add("Python")\n_sprachen.add("Julia")\n_ergebnis = sorted(_sprachen)',
         _ergebnis,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -811,7 +800,6 @@ def _(beispiel):
         '_volleyball = {"Frank", "Egon", "Markus", "Georg"}\n_fussball = {"Egon", "Franz", "Steffi", "Markus"}\n_ergebnis = (sorted(_volleyball & _fussball), sorted(_volleyball | _fussball))',
         _ergebnis,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -829,7 +817,6 @@ def _(mo):
     **Tipp:** `set("Hallo")` erzeugt eine Menge aus den einzelnen Zeichen.
     Groß- und Kleinschreibung bleiben verschieden; Leerzeichen zählen mit.
     """)
-    return
 
 
 @app.cell
@@ -873,7 +860,6 @@ def _(mengen_antwort, mo, pruefhinweis):
             ),
         ]
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -888,7 +874,6 @@ def _(beispiel):
         '_a = {"Frank", "Egon", "Markus", "Georg"}\n_b = {"Egon", "Franz", "Steffi", "Markus"}\n_gemeinsam = set("Hallo Welt") & set("Weltraum")\n_ergebnis = (sorted(_a - _b), sorted(_a ^ _b), sorted(_gemeinsam))',
         _ergebnis,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -908,7 +893,6 @@ def _(mo):
 
     Heute musst du diese Typen noch nicht alle kennen.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -927,7 +911,6 @@ def _(mo):
 
     **Nächstes Mal:** Mit Daten und Operationen weiterarbeiten.
     """)
-    return
 
 
 if __name__ == "__main__":

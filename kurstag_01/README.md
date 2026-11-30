@@ -9,12 +9,10 @@ Für Kurstag 1 gibt es zwei aufbereitete Notebooks:
 | [kurstag_01_folien.py](kurstag_01_folien.py) | Dozent / gemeinsamer Unterricht | Präsentation mit Folien |
 | [kurstag_01_teilnehmende.py](kurstag_01_teilnehmende.py) | Teilnehmende / Nacharbeiten | Normales Notebook mit Erklärungen, editierbaren Beispielen, Übungen und Prüfungen |
 
-Das ursprüngliche Notebook `kurstag_01.py` bleibt als Ausgangsmaterial erhalten.
-
 ## PowerPoint mit VS-Code-Praxisteil
 
 [Kurstag_01_Python_uv_VSCode.pptx](Kurstag_01_Python_uv_VSCode.pptx) enthält
-28 Folien im Stil der bestehenden Keynote, einschließlich Dozentennotizen.
+29 Folien einschließlich Dozentennotizen.
 Der Praxisteil zeigt das Anlegen eines Projekts mit uv, das Öffnen des
 Projektordners in VS Code, die Auswahl der `.venv` und die Prüfung des
 Python-Interpreters. Eine Projektübung führt zum Arbeitsheft in marimo;
@@ -31,6 +29,15 @@ Im Ordner `kurstag_01` starten:
 
 ```sh
 marimo edit kurstag_01_teilnehmende.py
+```
+
+Im Kurs kopieren die Teilnehmenden das Arbeitsheft in ihr eigenes uv-Projekt,
+fügen dort einmalig marimo hinzu und starten es mit uv (wie in der PowerPoint,
+Folien 16 und 19):
+
+```sh
+uv add "marimo==0.25.2"
+uv run marimo edit kurstag_01_teilnehmende.py
 ```
 
 Das Arbeitsheft verwendet kein Folienlayout. Erklärung, Beispielcode,

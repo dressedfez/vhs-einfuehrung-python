@@ -43,6 +43,7 @@ marimo run kurstag_01_folien.py
 Ohne installierte marimo-Version lässt sich derselbe Befehl einmalig mit uvx
 ausführen: `uvx --from "marimo==0.25.2" marimo run kurstag_01_folien.py`.
 
-Die ursprünglichen Dateien und Präsentationen bleiben in den Kursordnern als
-Ausgangsmaterial erhalten. Die aufbereiteten Marimo-Dateien tragen die Endungen
+Ab Kurstag 2 bleiben die ursprünglichen Dateien und Präsentationen in den
+Kursordnern als Ausgangsmaterial erhalten. Für Kurstag 1 gibt es stattdessen die
+PowerPoint mit VS-Code-Praxisteil. Die aufbereiteten Marimo-Dateien tragen die Endungen
 `_folien.py` und `_teilnehmende.py`.
