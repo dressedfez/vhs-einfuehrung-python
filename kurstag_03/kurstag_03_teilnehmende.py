@@ -39,10 +39,28 @@ def _(mo):
             kind="warn",
         )
 
-    return (pruefhinweis,)
+    def uebung_kopf(nummer, titel, art="uebung", gesamt=4):
+        """Farbiger Kopf mit Linien, damit Übungen und Lösungen sofort auffallen."""
+        farbe, hintergrund = ("#237a3b", "#eef8f0") if art == "loesung" else ("#ed6a32", "#fff4ec")
+        marke = {
+            "uebung": f"Übung {nummer} von {gesamt}",
+            "jetzt": f"Jetzt Übung {nummer} von {gesamt} · im Arbeitsheft",
+            "loesung": f"Lösung · Übung {nummer}",
+        }[art]
+        return mo.Html(
+            f'<div style="border-top:6px solid {farbe};border-bottom:2px solid {farbe};'
+            f'background:{hintergrund};padding:.7rem 1rem;margin:0 0 .6rem;text-align:left">'
+            f'<span style="display:inline-block;background:{farbe};color:#fff;font-weight:800;'
+            f'font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;padding:.15rem .6rem;'
+            f'border-radius:4px">{marke}</span>'
+            f'<div style="margin:.35rem 0 0;color:#082f5b;font-size:1.6rem;font-weight:700;'
+            f'line-height:1.2">{titel}</div></div>'
+        )
+
+    return pruefhinweis, uebung_kopf
 
 
-@app.cell(hide_code=True)
+@app.cell
 def _(mo):
     mo.md("""
     # Kurstag 3 · Mein Python-Arbeitsheft
@@ -96,7 +114,7 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     def begruesse(name):
         return f"Hallo, {name}!"
 
@@ -125,7 +143,7 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     def _voller_name(vorname, nachname):
         return f"{vorname} {nachname}"
 
@@ -155,12 +173,55 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     def min_max(werte):
         return min(werte), max(werte)
 
     kleinster, groesster = min_max([7, 2, 9, 4])
     (kleinster, groesster)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(1, "Eintritt berechnen"),
+        mo.md("""
+    Ein Museum verlangt 8 € Eintritt für Erwachsene und 5 € für Kinder.
+
+    Schreibe `eintrittspreis(erwachsene, kinder=0)`. Die Funktion soll den Gesamtpreis zurückgeben.
+
+    - Zwei Erwachsene: `eintrittspreis(2)` ergibt `16`.
+    - Zwei Erwachsene und drei Kinder: `eintrittspreis(2, kinder=3)` ergibt `31`.
+
+    Ersetze `None` durch die Berechnung und führe die Zelle aus.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _():
+    def eintrittspreis(erwachsene, kinder=0):
+        return None  # Ersetze None durch die Berechnung des Gesamtpreises.
+
+    eintritt_antwort = (
+        eintrittspreis(2),
+        eintrittspreis(2, kinder=3),
+    )
+    eintritt_antwort
+    return (eintritt_antwort,)
+
+
+@app.cell(hide_code=True)
+def _(eintritt_antwort, pruefhinweis):
+    _offen = eintritt_antwort == (None, None)
+    _richtig = eintritt_antwort == (16, 31)
+    pruefhinweis(
+        None if _offen else _richtig,
+        "Übung 1 · Eintritt berechnen",
+        "Berechne für jede Gruppe Anzahl mal Preis und addiere beides. Wenn beim Aufruf keine Kinder angegeben sind, gilt der Standardwert `0`.",
+    )
     return
 
 
@@ -177,7 +238,7 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     def mittelwert(werte):
         def total(zahlen):
             return sum(zahlen)
@@ -189,7 +250,7 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     def transformiere(texte, funktion):
         return [funktion(text) for text in texte]
 
@@ -214,7 +275,7 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     quadriere = lambda zahl: zahl**2
     quadriere(5)
     return
@@ -234,21 +295,21 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     _namen = ["anna", "ben", "carla"]
     list(map(str.title, _namen))
     return
 
 
 @app.cell
-def _(mo):
+def _():
     _punkte = [12, 5, 18, 9, 20]
     list(filter(lambda punkt: punkt >= 10, _punkte))
     return
 
 
 @app.cell
-def _(mo):
+def _():
     _punkte = [12, 5, 18, 9, 20]
     [punkt for punkt in _punkte if punkt >= 10]
     return
@@ -270,9 +331,47 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     _namen = ["frank", "egon", "karl"]
     list(map(str.title, filter(lambda name: "a" in name, _namen)))
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(2, "Warme Tage umrechnen"),
+        mo.md("""
+    Eine Woche lang wurde mittags die Temperatur in °C gemessen: `[18, 25, 12, 30, 20]`.
+
+    - Wähle mit `filter` die warmen Tage aus, also alle ab 20 °C. Erwartet: `[25, 30, 20]`
+    - Rechne die warmen Tage mit `map` in Fahrenheit um. Die Formel lautet `c * 9 / 5 + 32`. Erwartet: `[77.0, 86.0, 68.0]`
+
+    Ergänze `warm` und `fahrenheit` in der Codezelle.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _():
+    _temperaturen = [18, 25, 12, 30, 20]
+    warm = None  # Wähle hier die Tage ab 20 °C aus.
+    fahrenheit = None  # Rechne hier die warmen Tage in Fahrenheit um.
+    temperatur_antwort = (warm, fahrenheit)
+    temperatur_antwort
+    return (temperatur_antwort,)
+
+
+@app.cell(hide_code=True)
+def _(pruefhinweis, temperatur_antwort):
+    _offen = temperatur_antwort == (None, None)
+    _richtig = temperatur_antwort == ([25, 30, 20], [77.0, 86.0, 68.0])
+    pruefhinweis(
+        None if _offen else _richtig,
+        "Übung 2 · Warme Tage umrechnen",
+        "Beide Funktionen brauchen eine kleine Funktion, zum Beispiel ein `lambda`: bei `filter` eine Ja/Nein-Frage, bei `map` die Umrechnung. Mit `list(...)` wird das Ergebnis sichtbar.",
+    )
     return
 
 
@@ -295,90 +394,10 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     from functools import reduce
 
     reduce(lambda bisher, zahl: bisher * zahl, [2, 3, 4], 1)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ## Mitmachen · Preis mit Rabatt berechnen
-
-    Schreibe `berechne_preis(preis, rabatt=0)`. Die Funktion soll den Preis nach Abzug des Rabattanteils zurückgeben.
-
-    - Ohne Rabatt: `berechne_preis(100)` ergibt `100`.
-    - Mit 20 Prozent: `berechne_preis(100, rabatt=0.2)` ergibt `80`.
-
-    Ergänze den Rückgabewert und führe die Zelle aus.
-    """)
-    return
-
-
-@app.cell
-def _(mo):
-    def berechne_preis(preis, rabatt=0):
-        return None  # Ersetze None durch die passende Berechnung.
-
-    preis_antwort = (
-        berechne_preis(100),
-        berechne_preis(100, rabatt=0.2),
-    )
-    preis_antwort
-    return (preis_antwort,)
-
-
-@app.cell(hide_code=True)
-def _(preis_antwort, pruefhinweis):
-    _offen = preis_antwort == (None, None)
-    _richtig = preis_antwort == (100, 80)
-    pruefhinweis(
-        None if _offen else _richtig,
-        "Preis mit Rabatt",
-        "Ziehe den Rabattanteil vom Grundpreis ab: `preis * (1 - rabatt)`.",
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ## Mitmachen · Namen filtern und umwandeln
-
-    Wähle mit `filter` Namen mit mehr als drei Buchstaben aus und schreibe diese mit `map` in Titel-Schreibweise.
-
-    Ergänze `lang` und `ausgabe` in der Codezelle. Erwartet werden:
-
-    - `lang`: `['anna', 'carla', 'david']`
-    - `ausgabe`: `['Anna', 'Carla', 'David']`
-    """)
-    return
-
-
-@app.cell
-def _(mo):
-    _namen = ["anna", "ben", "carla", "david"]
-    lang = None  # Wähle hier Namen mit mehr als drei Buchstaben aus.
-    ausgabe = None  # Wende hier str.title auf die ausgewählten Namen an.
-    namen_antwort = (lang, ausgabe)
-    namen_antwort
-    return (namen_antwort,)
-
-
-@app.cell(hide_code=True)
-def _(namen_antwort, pruefhinweis):
-    _offen = namen_antwort == (None, None)
-    _richtig = namen_antwort == (
-        ["anna", "carla", "david"],
-        ["Anna", "Carla", "David"],
-    )
-    pruefhinweis(
-        None if _offen else _richtig,
-        "Namen filtern und umwandeln",
-        "Filtere zuerst nach Länge. Wandle danach die übrig gebliebenen Namen um.",
-    )
     return
 
 
@@ -407,7 +426,7 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     class _Kurs:
         def __init__(self, titel, plaetze=12):
             self.titel = titel
@@ -435,7 +454,7 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     class _Kurs:
         def __init__(self, titel, max_plaetze=2):
             self.titel = titel
@@ -466,7 +485,7 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     class Person:
         def __init__(self, name):
             self._name = name
@@ -475,6 +494,67 @@ def _(mo):
             return f"Person: {self._name}"
 
     print(Person("Mara"))
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(3, "Einkaufswagen mit Budget"),
+        mo.md("""
+    Ein Einkaufswagen hat ein festes Budget. Die Artikel liegen wie beim Einkaufszettel aus Kurstag 2 in einem Dictionary: Name → Preis.
+
+    Ergänze die Klasse `Einkaufswagen`:
+
+    - `hinzufuegen(name, preis)` legt den Artikel in `artikel` ab, wenn das Budget dafür noch reicht, und gibt `True` zurück. Sonst bleibt der Wagen unverändert und die Methode gibt `False` zurück.
+    - `restbudget()` gibt zurück, wie viel vom Budget noch übrig ist.
+
+    Mit 10 € Budget passen Brot (2,50 €) und Käse (4,00 €) in den Wagen, Wein (8,00 €) nicht mehr. Danach sind noch 3,50 € übrig.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _():
+    class Einkaufswagen:
+        def __init__(self, budget):
+            self.budget = budget
+            self.artikel = {}
+
+        def hinzufuegen(self, name, preis):
+            return None  # Ergänze Prüfung, Ablegen und Rückgabewert.
+
+        def restbudget(self):
+            return None  # Berechne, wie viel vom Budget übrig ist.
+
+    wagen = Einkaufswagen(10)
+    wagen_antwort = (
+        wagen.hinzufuegen("Brot", 2.5),
+        wagen.hinzufuegen("Käse", 4.0),
+        wagen.hinzufuegen("Wein", 8.0),
+        wagen.restbudget(),
+        wagen.artikel,
+    )
+    wagen_antwort
+    return (wagen_antwort,)
+
+
+@app.cell(hide_code=True)
+def _(pruefhinweis, wagen_antwort):
+    _offen = wagen_antwort == (None, None, None, None, {})
+    _richtig = wagen_antwort == (
+        True,
+        True,
+        False,
+        3.5,
+        {"Brot": 2.5, "Käse": 4.0},
+    )
+    pruefhinweis(
+        None if _offen else _richtig,
+        "Übung 3 · Einkaufswagen mit Budget",
+        "Rechne zuerst aus, was schon im Wagen liegt, wie beim Summieren in Kurstag 2. Lege einen Artikel nur ab, wenn sein Preis noch ins Budget passt.",
+    )
     return
 
 
@@ -506,7 +586,7 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     class _Tier:
         def __init__(self, name):
             self.name = name
@@ -545,7 +625,7 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     class _Hund:
         def laut_geben(self):
             return "Wuff!"
@@ -564,6 +644,62 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(4, "Reisezeiten vergleichen"),
+        mo.md("""
+    Drei Wege führen zur Volkshochschule: mit dem Fahrrad, mit dem Bus oder zu Fuß.
+
+    `Fahrrad` und `Bus` erben von `Verkehrsmittel`. Ergänze in beiden Klassen die Methode `dauer(km)`, die die Fahrzeit in Minuten zurückgibt:
+
+    - Fahrrad: 4 Minuten pro Kilometer
+    - Bus: 5 Minuten Wartezeit, dann 2 Minuten pro Kilometer
+
+    `Fussweg` erbt nicht von `Verkehrsmittel`. Die Klasse bietet aber ebenfalls `dauer(km)` an und kann deshalb in derselben Liste stehen. Für 3 km soll `reisezeiten` die Liste `[12, 11, 36]` liefern.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _():
+    class Verkehrsmittel:
+        def dauer(self, km):
+            return None  # Die Unterklassen legen die Dauer fest.
+
+    class Fahrrad(Verkehrsmittel):
+        def dauer(self, km):
+            return None  # Ersetze None durch die Fahrzeit mit dem Fahrrad.
+
+    class Bus(Verkehrsmittel):
+        def dauer(self, km):
+            return None  # Ersetze None durch die Fahrzeit mit dem Bus.
+
+    class Fussweg:
+        def dauer(self, km):
+            return 12 * km
+
+    def reisezeiten(wege, km):
+        return [weg.dauer(km) for weg in wege]
+
+    reise_antwort = reisezeiten([Fahrrad(), Bus(), Fussweg()], 3)
+    reise_antwort
+    return (reise_antwort,)
+
+
+@app.cell(hide_code=True)
+def _(pruefhinweis, reise_antwort):
+    _offen = reise_antwort == [None, None, 36]
+    _richtig = reise_antwort == [12, 11, 36]
+    pruefhinweis(
+        None if _offen else _richtig,
+        "Übung 4 · Reisezeiten vergleichen",
+        "Überschreibe `dauer(km)` in `Fahrrad` und in `Bus`. `reisezeiten` muss nicht prüfen, zu welcher Klasse ein Objekt gehört.",
+    )
+    return
+
+
+@app.cell(hide_code=True)
 def _(mo):
     mo.md("""
     ### Komposition · ein Objekt enthält ein anderes
@@ -576,7 +712,7 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     class Dozent:
         def __init__(self, name):
             self.name = name
@@ -594,118 +730,6 @@ def _(mo):
 
     _kurs = _Kurs("Python", Dozent("Sam"))
     _kurs.kursleitung_anzeigen()
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ## Mitmachen · Eine Kleingruppe verwalten
-
-    Ergänze die Klasse `Kleingruppe`:
-
-    - `anmelden(name)` nimmt eine Person auf, solange ein Platz frei ist, und gibt `True` oder `False` zurück.
-    - `freie_plaetze()` gibt die Zahl der noch freien Plätze zurück.
-
-    Die Gruppe hat zwei Plätze. Die ersten beiden Anmeldungen sollen gelingen; die dritte nicht.
-    """)
-    return
-
-
-@app.cell
-def _(mo):
-    class Kleingruppe:
-        def __init__(self, max_plaetze):
-            self.max_plaetze = max_plaetze
-            self.teilnehmende = []
-
-        def anmelden(self, name):
-            return None  # Ergänze Aufnahme und Rückgabewert.
-
-        def freie_plaetze(self):
-            return None  # Berechne die Zahl der freien Plätze.
-
-    gruppe = Kleingruppe(2)
-    gruppen_antwort = (
-        gruppe.anmelden("Mara"),
-        gruppe.anmelden("Timo"),
-        gruppe.anmelden("Noah"),
-        gruppe.freie_plaetze(),
-        gruppe.teilnehmende,
-    )
-    gruppen_antwort
-    return (gruppen_antwort,)
-
-
-@app.cell(hide_code=True)
-def _(gruppen_antwort, pruefhinweis):
-    _offen = gruppen_antwort == (None, None, None, None, [])
-    _richtig = gruppen_antwort == (
-        True,
-        True,
-        False,
-        0,
-        ["Mara", "Timo"],
-    )
-    pruefhinweis(
-        None if _offen else _richtig,
-        "Kleingruppe verwalten",
-        "Prüfe vor dem Anhängen, ob noch ein Platz frei ist. `len(...)` zählt die Anmeldungen.",
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ## Mitmachen · Verhalten austauschen
-
-    Ergänze bei `Hund` und `Katze` die Methode `laut_geben()`. Danach soll `tier_konzert` alle Töne in einer Liste zurückgeben.
-
-    `Signal` erbt nicht von `Tier`. Es bietet trotzdem dieselbe Methode an und kann deshalb ebenfalls in der Liste stehen.
-    """)
-    return
-
-
-@app.cell
-def _(mo):
-    class _Tier:
-        def __init__(self, name):
-            self.name = name
-
-        def laut_geben(self):
-            return "Geräusch"
-
-    class _Hund(_Tier):
-        def laut_geben(self):
-            return None  # Ersetze None durch den Ton des Hundes.
-
-    class _Katze(_Tier):
-        def laut_geben(self):
-            return None  # Ersetze None durch den Ton der Katze.
-
-    class _Signal:
-        def laut_geben(self):
-            return "Pieps!"
-
-    def tier_konzert(objekte):
-        return [objekt.laut_geben() for objekt in objekte]
-
-    _tiere = [_Hund("Bello"), _Katze("Minka"), _Signal()]
-    tier_antwort = tier_konzert(_tiere)
-    tier_antwort
-    return (tier_antwort,)
-
-
-@app.cell(hide_code=True)
-def _(pruefhinweis, tier_antwort):
-    _offen = tier_antwort == [None, None, "Pieps!"]
-    _richtig = tier_antwort == ["Wuff!", "Miau!", "Pieps!"]
-    pruefhinweis(
-        None if _offen else _richtig,
-        "Verhalten austauschen",
-        "Überschreibe `laut_geben()` in den Unterklassen. Die Funktion muss nicht prüfen, zu welcher Klasse ein Objekt gehört.",
-    )
     return
 
 
@@ -751,7 +775,7 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     from simple_math_package import add, subtract
 
     (add(2, 3), subtract(10, 4))
@@ -759,7 +783,7 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _():
     from kursverwaltung import Kurs as _Kurs
     from kursverwaltung import Kursverwaltung as _Kursverwaltung
     from kursverwaltung import Student as _Student
