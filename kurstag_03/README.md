@@ -1,4 +1,4 @@
-# Kurstag 3 · Funktionen, Klassen und Module
+# Kurstag 3 · Funktionen
 
 [![Folien in marimo öffnen](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/dressedfez/vhs-einfuehrung-python/blob/main/kurstag_03/kurstag_03_folien.py)
 
@@ -7,21 +7,16 @@ Für Kurstag 3 gibt es zwei aufbereitete Notebooks:
 | Datei | Für wen? | Gestaltung |
 | --- | --- | --- |
 | [kurstag_03_folien.py](kurstag_03_folien.py) | Dozent / gemeinsamer Unterricht | Präsentation mit Folien, Beispielen und Lösungsvorschlägen |
-| [kurstag_03_teilnehmende.py](kurstag_03_teilnehmende.py) | Teilnehmende / Nacharbeiten | Arbeitsheft mit Erklärungen, ausführbaren Beispielen, vier markierten Übungen und automatischer Rückmeldung |
+| [kurstag_03_teilnehmende.py](kurstag_03_teilnehmende.py) | Teilnehmende / Nacharbeiten | Arbeitsheft mit Erklärungen, ausführbaren Beispielen, zwei markierten Übungen und automatischer Rückmeldung |
 
-Das ursprüngliche Notebook [kurstag_03.py](kurstag_03.py) bleibt als Ausgangsmaterial erhalten. Die beiden vorhandenen Packages `simple_math_package` und `kursverwaltung` werden als Beispiele für Importe und Modulaufbau verwendet.
+Das ursprüngliche Notebook [kurstag_03.py](kurstag_03.py) bleibt als Ausgangsmaterial erhalten; es enthält auch die Themen von Kurstag 4. Klassen, Vererbung, Module und Packages stehen jetzt in [Kurstag 4](../kurstag_04/README.md).
 
-## Einsatz an zwei Terminen
+## Ablauf
 
-- **Termin 3:** Abschnitte „Funktionen“, „Parameter und Argumente“, „Rückgabewerte“, „Lambda-Funktionen“ sowie `map` und `filter`. Übung 1 (Eintritt berechnen) und Übung 2 (Warme Tage umrechnen) folgen jeweils direkt auf ihr Thema.
-- **Termin 4:** Mit „Klassen und Objekte“ fortfahren, dann Vererbung/Polymorphismus und Module/Packages bearbeiten. Übung 3 (Einkaufswagen mit Budget) und Übung 4 (Reisezeiten vergleichen) folgen jeweils direkt auf ihr Thema. `reduce`, innere Funktionen und tiefe Vererbungsbeispiele bleiben Zusatzstoff.
+Abschnitte „Funktionen“, „Parameter und Argumente“, „Rückgabewerte“, „Lambda-Funktionen“ sowie `map` und `filter`. Übung 1 (Eintritt berechnen) und Übung 2 (Warme Tage umrechnen) folgen jeweils direkt auf ihr Thema. Innere Funktionen und `reduce` bleiben Zusatzstoff.
 
-So bleibt Zeit, Funktionen selbst zu schreiben und die Fehlerausgaben gemeinsam zu lesen, bevor Klassen und Dateistruktur dazukommen.
+So bleibt Zeit, Funktionen selbst zu schreiben und die Fehlerausgaben gemeinsam zu lesen, bevor in Kurstag 4 Klassen und Dateistruktur dazukommen.
 
-Im Abschnitt zu Termin 4 zeigen die Folien und das Arbeitsheft zwei lokale
-Abbildungen aus `public/`: `Klassendiagramm.png` ordnet Klassenname,
-Eigenschaften und Methoden ein; `KlassendiagrammVererbung.png` veranschaulicht
-die Ist-ein- und Hat-ein-Beziehungen.
 
 ## Folien starten
 
@@ -49,9 +44,9 @@ Im Ordner `kurstag_03` starten:
 uvx marimo edit kurstag_03_teilnehmende.py
 ```
 
-Die Codezellen mit **Shift+Enter** ausführen. Die vier Übungen behandeln Standardwerte und Rückgabewerte, `map` und `filter`, Klassenmethoden und Polymorphismus. Die Rückmeldungen prüfen Ergebnisse und geben Hinweise, ohne einen bestimmten Lösungsweg vorzuschreiben. Die Folien kündigen jede Übung mit einer eigenen Folie „Jetzt Übung …“ an; die Musterlösung folgt direkt danach.
+Die Codezellen mit **Shift+Enter** ausführen. Die zwei Übungen behandeln Standardwerte und Rückgabewerte sowie `map` und `filter`. Die Rückmeldungen prüfen Ergebnisse und geben Hinweise, ohne einen bestimmten Lösungsweg vorzuschreiben. Die Folien kündigen jede Übung mit einer eigenen Folie „Jetzt Übung …“ an; die Musterlösung folgt direkt danach.
 
-Die Abschnitte **Zusatzteil** vertiefen innere Funktionen und `reduce`. Die Module `simple_math_package` und `kursverwaltung` lassen sich aus dem Arbeitsheft importieren, wenn der Startbefehl im Ordner `kurstag_03` ausgeführt wird.
+Die Abschnitte **Zusatzteil** vertiefen innere Funktionen und `reduce`.
 
 ## HTML zum Weitergeben
 

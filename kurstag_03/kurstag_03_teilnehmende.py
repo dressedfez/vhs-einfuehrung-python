@@ -39,7 +39,7 @@ def _(mo):
             kind="warn",
         )
 
-    def uebung_kopf(nummer, titel, art="uebung", gesamt=4):
+    def uebung_kopf(nummer, titel, art="uebung", gesamt=2):
         """Farbiger Kopf mit Linien, damit Übungen und Lösungen sofort auffallen."""
         farbe, hintergrund = ("#237a3b", "#eef8f0") if art == "loesung" else ("#ed6a32", "#fff4ec")
         marke = {
@@ -60,14 +60,14 @@ def _(mo):
     return pruefhinweis, uebung_kopf
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(mo):
     mo.md("""
     # Kurstag 3 · Mein Python-Arbeitsheft
 
-    **Funktionen · Klassen · Module**
+    **Funktionen · `lambda` · `map` und `filter`**
 
-    Dieses Arbeitsheft begleitet die Folien. Lies die kurzen Erklärungen, führe die Beispiele aus und bearbeite die vier Basisübungen. Die Musterlösungen werden im Unterricht besprochen und stehen in der Folienpräsentation.
+    Dieses Arbeitsheft begleitet die Folien. Lies die kurzen Erklärungen, führe die Beispiele aus und bearbeite die zwei Übungen. Die Musterlösungen werden im Unterricht besprochen und stehen in der Folienpräsentation.
 
     ## So arbeitest du mit dem Notebook
 
@@ -85,11 +85,11 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Unser Weg heute · zwei Termine
+    ## Unser Weg heute
 
-    **Termin 3:** Funktionen, Argumente, Rückgabewerte, `lambda`, `map` und `filter`.
+    Funktionen, Parameter, Standardwerte und Rückgabewerte, danach `lambda`, `map` und `filter`. Innere Funktionen und `reduce` sind Zusatzstoff.
 
-    **Termin 4:** Klassen, Komposition, Module und Packages. `reduce` und tiefe Vererbung bleiben Zusatzstoff.
+    **Nächstes Mal in Kurstag 4:** Klassen, Vererbung, Module und Packages.
     """)
     return
 
@@ -403,411 +403,12 @@ def _():
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.vstack([
-        mo.md("""
-    ## Termin 4 · Klassen und Objekte
-
-    Eine **Klasse** beschreibt Daten und Verhalten. Ein erzeugtes Objekt ist eine **Instanz** dieser Klasse.
-
-    ```python
-    class Kurs:
-        def __init__(self, titel):
-            self.titel = titel
-    ```
-
-    `__init__` richtet eine neue Instanz ein. `self` bezeichnet die Instanz, mit der gerade gearbeitet wird.
-    """),
-        mo.center(mo.image(
-            src="public/Klassendiagramm.png",
-            alt="UML-Diagramm einer Klasse Buchstabe mit Eigenschaften und Methoden",
-        )),
-    ], gap=1)
-    return
-
-
-@app.cell
-def _():
-    class _Kurs:
-        def __init__(self, titel, plaetze=12):
-            self.titel = titel
-            self.plaetze = plaetze
-
-        def beschreibung(self):
-            return f"{self.titel}: {self.plaetze} Plätze"
-
-    _python_kurs = _Kurs("Python")
-    (_python_kurs.titel, _python_kurs.beschreibung())
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ### Attribute und Methoden
-
-    - **Attribute** speichern den Zustand eines Objekts, zum Beispiel `titel` und `plaetze`.
-    - **Methoden** sind Funktionen, die zu einer Klasse gehören. Der erste Parameter `self` verweist auf die aktuelle Instanz.
-
-    Ein Aufruf wie `kurs.anmelden("Mara")` entspricht intern einem Aufruf der Methode mit genau diesem Kursobjekt.
-    """)
-    return
-
-
-@app.cell
-def _():
-    class _Kurs:
-        def __init__(self, titel, max_plaetze=2):
-            self.titel = titel
-            self.max_plaetze = max_plaetze
-            self.teilnehmende = []
-
-        def anmelden(self, name):
-            if len(self.teilnehmende) >= self.max_plaetze:
-                return False
-            self.teilnehmende.append(name)
-            return True
-
-    _kurs = _Kurs("Python")
-    (_kurs.anmelden("Mara"), _kurs.teilnehmende)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ### Eine Klasse mit `__str__` lesbar machen
-
-    `__str__` legt fest, welcher Text beim Anzeigen mit `print(...)` entsteht. Ohne diese Methode verwendet Python eine allgemeine Objektbeschreibung.
-
-    Attribute mit einem einzelnen Unterstrich sind nach Konvention interne Details. Python verhindert den Zugriff darauf nicht.
-    """)
-    return
-
-
-@app.cell
-def _():
-    class Person:
-        def __init__(self, name):
-            self._name = name
-
-        def __str__(self):
-            return f"Person: {self._name}"
-
-    print(Person("Mara"))
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo, uebung_kopf):
-    mo.vstack([
-        uebung_kopf(3, "Einkaufswagen mit Budget"),
-        mo.md("""
-    Ein Einkaufswagen hat ein festes Budget. Die Artikel liegen wie beim Einkaufszettel aus Kurstag 2 in einem Dictionary: Name → Preis.
-
-    Ergänze die Klasse `Einkaufswagen`:
-
-    - `hinzufuegen(name, preis)` legt den Artikel in `artikel` ab, wenn das Budget dafür noch reicht, und gibt `True` zurück. Sonst bleibt der Wagen unverändert und die Methode gibt `False` zurück.
-    - `restbudget()` gibt zurück, wie viel vom Budget noch übrig ist.
-
-    Mit 10 € Budget passen Brot (2,50 €) und Käse (4,00 €) in den Wagen, Wein (8,00 €) nicht mehr. Danach sind noch 3,50 € übrig.
-    """),
-    ])
-    return
-
-
-@app.cell
-def _():
-    class Einkaufswagen:
-        def __init__(self, budget):
-            self.budget = budget
-            self.artikel = {}
-
-        def hinzufuegen(self, name, preis):
-            return None  # Ergänze Prüfung, Ablegen und Rückgabewert.
-
-        def restbudget(self):
-            return None  # Berechne, wie viel vom Budget übrig ist.
-
-    wagen = Einkaufswagen(10)
-    wagen_antwort = (
-        wagen.hinzufuegen("Brot", 2.5),
-        wagen.hinzufuegen("Käse", 4.0),
-        wagen.hinzufuegen("Wein", 8.0),
-        wagen.restbudget(),
-        wagen.artikel,
-    )
-    wagen_antwort
-    return (wagen_antwort,)
-
-
-@app.cell(hide_code=True)
-def _(pruefhinweis, wagen_antwort):
-    _offen = wagen_antwort == (None, None, None, None, {})
-    _richtig = wagen_antwort == (
-        True,
-        True,
-        False,
-        3.5,
-        {"Brot": 2.5, "Käse": 4.0},
-    )
-    pruefhinweis(
-        None if _offen else _richtig,
-        "Übung 3 · Einkaufswagen mit Budget",
-        "Rechne zuerst aus, was schon im Wagen liegt, wie beim Summieren in Kurstag 2. Lege einen Artikel nur ab, wenn sein Preis noch ins Budget passt.",
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.vstack([
-        mo.md("""
-    ## Vererbung und Polymorphismus
-
-    Vererbung beschreibt eine **Ist-ein**-Beziehung: Ein Student ist eine Person. Die Unterklasse übernimmt Attribute und Methoden und kann sie erweitern.
-
-    ```python
-    class Student(Person):
-        def __init__(self, name, nummer):
-            super().__init__(name)
-            self.nummer = nummer
-    ```
-
-    `super()` ruft Verhalten der Oberklasse auf.
-    """),
-        mo.center(mo.image(
-            src="public/KlassendiagrammVererbung.png",
-            alt="UML-Diagramm mit Vererbung von Student und Professor zu Person sowie einer Adresse als Bestandteil",
-            width=640,
-        )),
-        mo.md("*Links: Student und Professor sind Personen. Rechts: Eine Person lebt in einer Adresse — eine Hat-ein-Beziehung.*"),
-    ], gap=1)
-    return
-
-
-@app.cell
-def _():
-    class _Tier:
-        def __init__(self, name):
-            self.name = name
-
-        def laut_geben(self):
-            return "Ein Tier macht ein Geräusch."
-
-    class _Hund(_Tier):
-        def laut_geben(self):
-            return "Wuff!"
-
-    class _Katze(_Tier):
-        def laut_geben(self):
-            return "Miau!"
-
-    _tiere = [_Hund("Bello"), _Katze("Minka")]
-    [tier.laut_geben() for tier in _tiere]
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ### Polymorphismus und Duck Typing
-
-    **Polymorphismus** heißt: Derselbe Methodenaufruf kann je nach Objekt ein anderes Verhalten haben.
-
-    Bei **Duck Typing** zählt, welche Methoden ein Objekt bereitstellt. Es muss nicht von einer bestimmten Klasse erben.
-
-    ```python
-    def gib_alle_toene_aus(objekte):
-        return [objekt.laut_geben() for objekt in objekte]
-    ```
-    """)
-    return
-
-
-@app.cell
-def _():
-    class _Hund:
-        def laut_geben(self):
-            return "Wuff!"
-
-    class _Katze:
-        def laut_geben(self):
-            return "Miau!"
-
-    class _Signal:
-        def laut_geben(self):
-            return "Pieps!"
-
-    _tiere_und_signal = [_Hund(), _Katze(), _Signal()]
-    [objekt.laut_geben() for objekt in _tiere_und_signal]
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo, uebung_kopf):
-    mo.vstack([
-        uebung_kopf(4, "Reisezeiten vergleichen"),
-        mo.md("""
-    Drei Wege führen zur Volkshochschule: mit dem Fahrrad, mit dem Bus oder zu Fuß.
-
-    `Fahrrad` und `Bus` erben von `Verkehrsmittel`. Ergänze in beiden Klassen die Methode `dauer(km)`, die die Fahrzeit in Minuten zurückgibt:
-
-    - Fahrrad: 4 Minuten pro Kilometer
-    - Bus: 5 Minuten Wartezeit, dann 2 Minuten pro Kilometer
-
-    `Fussweg` erbt nicht von `Verkehrsmittel`. Die Klasse bietet aber ebenfalls `dauer(km)` an und kann deshalb in derselben Liste stehen. Für 3 km soll `reisezeiten` die Liste `[12, 11, 36]` liefern.
-    """),
-    ])
-    return
-
-
-@app.cell
-def _():
-    class Verkehrsmittel:
-        def dauer(self, km):
-            return None  # Die Unterklassen legen die Dauer fest.
-
-    class Fahrrad(Verkehrsmittel):
-        def dauer(self, km):
-            return None  # Ersetze None durch die Fahrzeit mit dem Fahrrad.
-
-    class Bus(Verkehrsmittel):
-        def dauer(self, km):
-            return None  # Ersetze None durch die Fahrzeit mit dem Bus.
-
-    class Fussweg:
-        def dauer(self, km):
-            return 12 * km
-
-    def reisezeiten(wege, km):
-        return [weg.dauer(km) for weg in wege]
-
-    reise_antwort = reisezeiten([Fahrrad(), Bus(), Fussweg()], 3)
-    reise_antwort
-    return (reise_antwort,)
-
-
-@app.cell(hide_code=True)
-def _(pruefhinweis, reise_antwort):
-    _offen = reise_antwort == [None, None, 36]
-    _richtig = reise_antwort == [12, 11, 36]
-    pruefhinweis(
-        None if _offen else _richtig,
-        "Übung 4 · Reisezeiten vergleichen",
-        "Überschreibe `dauer(km)` in `Fahrrad` und in `Bus`. `reisezeiten` muss nicht prüfen, zu welcher Klasse ein Objekt gehört.",
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ### Komposition · ein Objekt enthält ein anderes
-
-    Komposition beschreibt eine **Hat-ein**-Beziehung: Ein Kurs hat eine Kursleitung. Die Objekte bleiben eigenständig; der Kurs kann eine Aufgabe an die Kursleitung delegieren.
-
-    Vererbung passt zu „ist ein“. Komposition passt zu „hat ein“.
-    """)
-    return
-
-
-@app.cell
-def _():
-    class Dozent:
-        def __init__(self, name):
-            self.name = name
-
-        def vorstellen(self):
-            return f"Kursleitung: {self.name}"
-
-    class _Kurs:
-        def __init__(self, titel, dozent):
-            self.titel = titel
-            self.dozent = dozent
-
-        def kursleitung_anzeigen(self):
-            return self.dozent.vorstellen()
-
-    _kurs = _Kurs("Python", Dozent("Sam"))
-    _kurs.kursleitung_anzeigen()
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ## Module und Packages
-
-    Ein **Modul** ist eine Python-Datei. Ein **Package** ist ein Verzeichnis mit zusammengehörigen Modulen und einer `__init__.py`.
-
-    ```text
-    kursverwaltung/
-    ├── __init__.py
-    ├── personen.py
-    ├── kurse.py
-    └── verwaltung.py
-    ```
-
-    `__init__.py` legt mit fest, welche Namen über das Package importiert werden können.
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ### Importieren
-
-    ```python
-    import math
-    math.sqrt(81)
-
-    from math import sqrt
-    sqrt(81)
-
-    import math as mathe
-    mathe.pi
-    ```
-
-    Benenne genau, woher ein importierter Name kommt. `from modul import *` vermeiden, weil es unklar macht, welche Namen verwendet werden.
-    """)
-    return
-
-
-@app.cell
-def _():
-    from simple_math_package import add, subtract
-
-    (add(2, 3), subtract(10, 4))
-    return
-
-
-@app.cell
-def _():
-    from kursverwaltung import Kurs as _Kurs
-    from kursverwaltung import Kursverwaltung as _Kursverwaltung
-    from kursverwaltung import Student as _Student
-
-    _kurs = _Kurs("Python für Einsteiger", max_teilnehmende=2)
-    _mara = _Student("Mara", student_id=1)
-    _verwaltung = _Kursverwaltung()
-    _verwaltung.kurs_hinzufuegen(_kurs)
-    _verwaltung.student_einschreiben(_mara, _kurs.titel)
-    (_verwaltung.kurs_anzeigen(), _kurs.teilnehmende_namen())
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
     mo.md("""
     ## Das nehme ich mit
 
     - Funktionen benennen Aufgaben und geben Ergebnisse mit `return` weiter.
+    - Standardwerte machen Parameter optional.
     - `lambda`, `map` und `filter` helfen beim Weitergeben und Anwenden kurzer Funktionen.
-    - Klassen verbinden benannte Daten mit passendem Verhalten.
-    - Vererbung bedeutet „ist ein“, Komposition bedeutet „hat ein“.
-    - Duck Typing nutzt gemeinsames Verhalten, auch wenn Objekte nicht dieselbe Klasse haben.
-    - Module und Packages halten Python-Code übersichtlich.
 
     **Rückblick:** Welches Beispiel möchtest du noch einmal selbst verändern?
     """)

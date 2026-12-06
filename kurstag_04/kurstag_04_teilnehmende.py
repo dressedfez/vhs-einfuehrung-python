@@ -2,13 +2,11 @@
 # requires-python = ">=3.13"
 # dependencies = [
 #     "marimo",
-#     "pandas==2.3.3",
-#     "openpyxl==3.1.5",
 # ]
 # ///
 
 # Zellenausdrücke und Rückgaben gehören zum marimo-Notebook-Format.
-# ruff: noqa: B018
+# ruff: noqa: B018, PLR1711, UP003, PLR0133
 
 import marimo
 
@@ -21,8 +19,6 @@ def _():
     import marimo as mo
 
     return (mo,)
-
-
 
 
 @app.cell(hide_code=True)
@@ -43,728 +39,467 @@ def _(mo):
             kind="warn",
         )
 
-    return (pruefhinweis,)
+    def uebung_kopf(nummer, titel, art="uebung", gesamt=2):
+        """Farbiger Kopf mit Linien, damit Übungen und Lösungen sofort auffallen."""
+        farbe, hintergrund = ("#237a3b", "#eef8f0") if art == "loesung" else ("#ed6a32", "#fff4ec")
+        marke = {
+            "uebung": f"Übung {nummer} von {gesamt}",
+            "jetzt": f"Jetzt Übung {nummer} von {gesamt} · im Arbeitsheft",
+            "loesung": f"Lösung · Übung {nummer}",
+        }[art]
+        return mo.Html(
+            f'<div style="border-top:6px solid {farbe};border-bottom:2px solid {farbe};'
+            f'background:{hintergrund};padding:.7rem 1rem;margin:0 0 .6rem;text-align:left">'
+            f'<span style="display:inline-block;background:{farbe};color:#fff;font-weight:800;'
+            f'font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;padding:.15rem .6rem;'
+            f'border-radius:4px">{marke}</span>'
+            f'<div style="margin:.35rem 0 0;color:#082f5b;font-size:1.6rem;font-weight:700;'
+            f'line-height:1.2">{titel}</div></div>'
+        )
+
+    return pruefhinweis, uebung_kopf
 
 
-
-
-@app.cell(hide_code=True)
+@app.cell
 def _(mo):
     mo.md("""
-    # Kurstag 4 · Mein Pandas-Arbeitsheft
+    # Kurstag 4 · Mein Python-Arbeitsheft
 
-    **Daten laden · auswählen · auswerten**
+    **Klassen · Vererbung · Module**
 
-    Dieses Arbeitsheft begleitet die Folien. Arbeite die Beispiele durch und bearbeite danach die vier Basisübungen. Die Mustervarianten werden im Unterricht besprochen und stehen in der Folienpräsentation.
+    Dieses Arbeitsheft begleitet die Folien. Lies die kurzen Erklärungen, führe die Beispiele aus und bearbeite die zwei Übungen. Die Musterlösungen werden im Unterricht besprochen und stehen in der Folienpräsentation.
 
     ## So arbeitest du mit dem Notebook
 
     - Im Ordner `kurstag_04` starten: `uvx marimo edit kurstag_04_teilnehmende.py`.
     - Eine Codezelle mit **Shift+Enter** ausführen.
-    - Erst überlegen, welche Zeilen und Spalten du brauchst, dann Code schreiben und das Ergebnis prüfen.
+    - Erst vermuten, dann ausführen, dann das Ergebnis erklären.
     - **Neutral:** Aufgabe noch offen · **Orange:** Hinweis beachten · **Grün:** Prüfung bestanden.
     - Die vorgegebenen Antwortvariablen in den Übungszellen beibehalten, damit die Rückmeldung sie findet.
 
-    Die Beispieldaten stammen aus `online_shop_verkaufsdaten.xlsx` im selben Ordner. Deine Änderungen werden in dieser Datei gespeichert; für einen frischen Start vorher eine Kopie anlegen.
+    Zu zweit: Eine Person tippt, die andere erklärt. Regelmäßig wechseln. Deine Änderungen werden in dieser Datei gespeichert; für einen frischen Start vorher eine Kopie anlegen.
     """)
     return
-
-
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Unser Weg heute · zwei Termine
+    ## Unser Weg heute
 
-    **Termin 5:** Series und DataFrames, Dateien laden und prüfen, Spalten auswählen und Zeilen filtern.
-
-    **Termin 6:** Fehlende Werte, berechnete Spalten, Gruppierungen und Pivot-Tabellen.
+    In Kurstag 3 hast du Funktionen geschrieben. Heute bündelst du Daten und passende Funktionen in eigenen **Klassen**, nutzt **Vererbung**, **Polymorphismus** und **Komposition** und verteilst Code auf **Module und Packages**. Tiefe Vererbungsbeispiele sind Zusatzstoff.
     """)
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.vstack([
+        mo.md("""
+    ## Klassen und Objekte
+
+    Eine **Klasse** beschreibt Daten und Verhalten. Ein erzeugtes Objekt ist eine **Instanz** dieser Klasse.
+
+    ```python
+    class Kurs:
+        def __init__(self, titel):
+            self.titel = titel
+    ```
+
+    `__init__` richtet eine neue Instanz ein. `self` bezeichnet die Instanz, mit der gerade gearbeitet wird.
+    """),
+        mo.center(mo.image(
+            src="public/Klassendiagramm.png",
+            alt="UML-Diagramm einer Klasse Buchstabe mit Eigenschaften und Methoden",
+        )),
+    ], gap=1)
+    return
 
 
 @app.cell
 def _():
-    import pandas as pd
+    class _Kurs:
+        def __init__(self, titel, plaetze=12):
+            self.titel = titel
+            self.plaetze = plaetze
 
-    return (pd,)
+        def beschreibung(self):
+            return f"{self.titel}: {self.plaetze} Plätze"
 
-
-
-
-@app.cell
-def _(pd):
-    df_verkauf = pd.read_excel("online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten")
-    df_verkauf.head()
-    return (df_verkauf,)
-
-
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.vstack([
-        mo.md("""
-    ## Series und DataFrames
-
-    Eine **Series** speichert eine Spalte mit Werten und einem Index. Ein **DataFrame** verbindet mehrere benannte Series zu einer Tabelle.
-
-    ```python
-    pd.Series([12, 18, 15], name="Besuche")
-    ```
-
-    ```python
-    pd.DataFrame({"Kurs": ["Python", "Excel"], "Teilnehmende": [12, 16]})
-    ```
-
-    Der Index kennzeichnet Zeilen. Spaltennamen beschreiben, welche Werte die Tabelle enthält.
-            """),
-        mo.hstack([
-                mo.image(src="public/01_table_series.svg", alt="Schematische Darstellung einer Pandas-Series als einzelne beschriftete Spalte", width=300),
-                mo.image(src="public/01_table_dataframe.svg", alt="Schematische Darstellung eines Pandas-DataFrames mit Zeilen, Spalten und Index", width=460),
-        ], widths=[1, 1], gap=1),
-        mo.md("*Eine Series ist eine Spalte; ein DataFrame bündelt mehrere Spalten.*"),
-    ], gap=1)
+    _python_kurs = _Kurs("Python")
+    (_python_kurs.titel, _python_kurs.beschreibung())
     return
-
-
-
-
-@app.cell
-def _(mo, pd):
-    _besuche = pd.Series(
-        [12, 18, 15], index=["Montag", "Dienstag", "Mittwoch"], name="Besuche"
-    )
-    _kurse = pd.DataFrame(
-        {"Kurs": ["Python", "Excel"], "Teilnehmende": [12, 16]}
-    )
-    mo.vstack([_besuche, _kurse], gap=1)
-    return
-
-
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Eine neue Tabelle zuerst prüfen
+    ### Attribute und Methoden
 
-    - `head()` zeigt die ersten Zeilen; `tail()` zeigt die letzten.
-    - `shape` gibt die Anzahl der Zeilen und Spalten zurück.
-    - `info()` zeigt Spalten, Datentypen und fehlende Werte.
-    - `describe()` fasst numerische Werte zusammen.
+    - **Attribute** speichern den Zustand eines Objekts, zum Beispiel `titel` und `plaetze`.
+    - **Methoden** sind Funktionen, die zu einer Klasse gehören. Der erste Parameter `self` verweist auf die aktuelle Instanz.
 
-    Nutze diese Methoden, bevor du filterst oder Kennzahlen berechnest.
+    Ein Aufruf wie `kurs.anmelden("Mara")` entspricht intern einem Aufruf der Methode mit genau diesem Kursobjekt.
     """)
     return
 
 
-
-
 @app.cell
-def _(df_verkauf, mo):
-    _kennzahlen = df_verkauf[["Preis", "Menge", "Umsatz"]].describe().round(2)
-    mo.vstack(
-        [
-            mo.md(f"**Form:** {df_verkauf.shape[0]} Zeilen und {df_verkauf.shape[1]} Spalten"),
-            df_verkauf.head(4),
-            _kennzahlen,
-        ],
-        gap=1,
-    )
+def _():
+    class _Kurs:
+        def __init__(self, titel, max_plaetze=2):
+            self.titel = titel
+            self.max_plaetze = max_plaetze
+            self.teilnehmende = []
+
+        def anmelden(self, name):
+            if len(self.teilnehmende) >= self.max_plaetze:
+                return False
+            self.teilnehmende.append(name)
+            return True
+
+    _kurs = _Kurs("Python")
+    (_kurs.anmelden("Mara"), _kurs.teilnehmende)
     return
-
-
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Dateien lesen und speichern
+    ### Eine Klasse mit `__str__` lesbar machen
 
-    ```python
-    df_csv = pd.read_csv("verkauf.csv")
-    df_excel = pd.read_excel("verkauf.xlsx", sheet_name="Tabelle1")
-    ```
+    `__str__` legt fest, welcher Text beim Anzeigen mit `print(...)` entsteht. Ohne diese Methode verwendet Python eine allgemeine Objektbeschreibung.
 
-    Der Pfad ist relativ zum Arbeitsordner. Beim Schreiben verhindert `index=False`, dass der Zeilenindex als zusätzliche Spalte gespeichert wird:
-
-    ```python
-    df_verkauf.to_csv("auswertung.csv", index=False)
-    df_verkauf.to_excel("auswertung.xlsx", index=False)
-    ```
-
-    Ohne Dateinamen liefert `to_csv(index=False)` den CSV-Text zurück, ohne eine Datei zu schreiben.
+    Attribute mit einem einzelnen Unterstrich sind nach Konvention interne Details. Python verhindert den Zugriff darauf nicht.
     """)
     return
 
 
-
-
 @app.cell
-def _(df_verkauf):
-    df_verkauf.head(3).to_csv(index=False)
+def _():
+    class Person:
+        def __init__(self, name):
+            self._name = name
+
+        def __str__(self):
+            return f"Person: {self._name}"
+
+    print(Person("Mara"))
     return
 
 
-
-
 @app.cell(hide_code=True)
-def _(mo):
+def _(mo, uebung_kopf):
     mo.vstack([
+        uebung_kopf(1, "Einkaufswagen mit Budget"),
         mo.md("""
-    ## Spalten auswählen
+    Ein Einkaufswagen hat ein festes Budget. Die Artikel liegen wie beim Einkaufszettel aus Kurstag 2 in einem Dictionary: Name → Preis.
 
-    ```python
-    df_verkauf["Produkt"]
-    df_verkauf[["Produkt", "Umsatz"]]
-    ```
+    Ergänze die Klasse `Einkaufswagen`:
 
-    Ein einzelner Spaltenname ergibt eine **Series**. Eine Liste von Spaltennamen ergibt einen **DataFrame**.
-            """),
-        mo.center(mo.image(src="public/03_subset_columns.svg", alt="Grafik zur Auswahl bestimmter DataFrame-Spalten", width=700)),
-        mo.md("*Die Abbildung zeigt, welche Spalten die Auswahl enthält.*"),
-    ], gap=1)
+    - `hinzufuegen(name, preis)` legt den Artikel in `artikel` ab, wenn das Budget dafür noch reicht, und gibt `True` zurück. Sonst bleibt der Wagen unverändert und die Methode gibt `False` zurück.
+    - `restbudget()` gibt zurück, wie viel vom Budget noch übrig ist.
+
+    Mit 10 € Budget passen Brot (2,50 €) und Käse (4,00 €) in den Wagen, Wein (8,00 €) nicht mehr. Danach sind noch 3,50 € übrig.
+    """),
+    ])
     return
-
-
 
 
 @app.cell
-def _(df_verkauf):
-    df_verkauf[["Produkt", "Umsatz"]].head()
-    return
+def _():
+    class Einkaufswagen:
+        def __init__(self, budget):
+            self.budget = budget
+            self.artikel = {}
 
+        def hinzufuegen(self, name, preis):
+            return None  # Ergänze Prüfung, Ablegen und Rückgabewert.
 
+        def restbudget(self):
+            return None  # Berechne, wie viel vom Budget übrig ist.
 
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ## Zeilen und Spalten mit `loc` auswählen
-
-    `loc` arbeitet mit Labels. In `df.loc[zeilen, spalten]` stehen Zeilen- und Spaltenauswahl durch ein Komma getrennt.
-
-    ```python
-    df_verkauf.loc[0:4, ["Produkt", "Umsatz"]]
-    ```
-
-    Beim Label-Slicing mit `loc` ist das Ende eingeschlossen.
-    """)
-    return
-
-
-
-
-@app.cell
-def _(df_verkauf):
-    df_verkauf.loc[0:4, ["Produkt", "Umsatz"]]
-    return
-
-
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ## Zeilen und Spalten mit `iloc` auswählen
-
-    `iloc` arbeitet mit Positionen, die bei 0 beginnen. Das Ende eines Bereichs ist ausgeschlossen.
-
-    ```python
-    df_verkauf.iloc[0:5, [1, 5]]
-    ```
-
-    Die Spaltenpositionen hängen von der aktuellen Spaltenreihenfolge ab. Für gut lesbaren, stabilen Code sind Namen mit `loc` oft die bessere Wahl.
-    """)
-    return
-
-
-
-
-@app.cell
-def _(df_verkauf):
-    df_verkauf.iloc[0:5, [1, 5]]
-    return
-
-
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.vstack([
-        mo.md("""
-    ## Zeilen filtern
-
-    Ein Vergleich wie `df_verkauf["Umsatz"] > 500` ergibt eine Series aus `True` und `False`. Mit dieser Maske wählen wir die passenden Zeilen aus.
-
-    ```python
-    maske = df_verkauf["Umsatz"] > 500
-    df_verkauf.loc[maske]
-    ```
-            """),
-        mo.center(mo.image(src="public/03_subset_rows.svg", alt="Grafik zum Filtern passender DataFrame-Zeilen", width=700)),
-        mo.md("*Die Bedingung entscheidet für jede Zeile, ob sie in der Auswahl bleibt.*"),
-    ], gap=1)
-    return
-
-
-
-
-@app.cell
-def _(df_verkauf):
-    _maske_umsatz = df_verkauf["Umsatz"] > 500
-    df_verkauf.loc[_maske_umsatz, ["Produkt", "Region", "Umsatz"]].head()
-    return
-
-
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.vstack([
-        mo.md("""
-    ## Bedingungen verbinden
-
-    - `&` bedeutet **und**.
-    - `|` bedeutet **oder**.
-    - Jede Bedingung steht in Klammern.
-
-    ```python
-    df_verkauf.loc[
-        (df_verkauf["Region"] == "Hamburg") & (df_verkauf["Umsatz"] > 500)
-    ]
-    ```
-
-    Bei Pandas-Series verwenden wir `&` und `|` statt `and` und `or`.
-            """),
-        mo.center(mo.image(src="public/03_subset_columns_rows.svg", alt="Grafik zur gemeinsamen Auswahl von Zeilen und Spalten", width=700)),
-        mo.md("*Zeilen filtern und Spalten wählen lassen sich kombinieren.*"),
-    ], gap=1)
-    return
-
-
-
-
-@app.cell
-def _(df_verkauf):
-    _hamburg_hoch = df_verkauf.loc[
-        (df_verkauf["Region"] == "Hamburg") & (df_verkauf["Umsatz"] > 500),
-        ["Produkt", "Kategorie", "Umsatz"],
-    ]
-    _hamburg_hoch.head()
-    return
-
-
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ## Interaktiv filtern
-
-    Wähle hier eine Stadt und Produktkategorien aus. Die Trefferliste wird direkt unter den Auswahlfeldern angezeigt und aktualisiert sich mit deiner Auswahl.
-    """)
-    return
-
-
-
-
-@app.cell(hide_code=True)
-def _(df_verkauf, mo):
-    _regionen = ["Alle"] + sorted(df_verkauf["Region"].dropna().unique().tolist())
-    _kategorien = sorted(df_verkauf["Kategorie"].dropna().unique().tolist())
-    region_auswahl = mo.ui.dropdown(options=_regionen, value="Alle", label="Region")
-    kategorie_auswahl = mo.ui.multiselect(
-        options=_kategorien, value=_kategorien[:2], label="Kategorien (leer = alle)"
+    wagen = Einkaufswagen(10)
+    wagen_antwort = (
+        wagen.hinzufuegen("Brot", 2.5),
+        wagen.hinzufuegen("Käse", 4.0),
+        wagen.hinzufuegen("Wein", 8.0),
+        wagen.restbudget(),
+        wagen.artikel,
     )
-    return kategorie_auswahl, region_auswahl
-
-
-
-
-@app.cell
-def _(df_verkauf, kategorie_auswahl, mo, region_auswahl):
-    _kategorien = sorted(df_verkauf["Kategorie"].dropna().unique().tolist())
-    _gewaehlte_kategorien = kategorie_auswahl.value or _kategorien
-    _maske_region = (
-        True
-        if region_auswahl.value == "Alle"
-        else df_verkauf["Region"].eq(region_auswahl.value)
-    )
-    _treffer = df_verkauf.loc[
-        _maske_region & df_verkauf["Kategorie"].isin(_gewaehlte_kategorien),
-        ["Produkt", "Kategorie", "Region", "Umsatz"],
-    ]
-    mo.vstack(
-        [
-            mo.hstack([region_auswahl, kategorie_auswahl], widths=[1, 2], gap=1),
-            mo.md(f"**{len(_treffer):,} Treffer · erste 8 Zeilen**".replace(",", ".")),
-            _treffer.head(8),
-        ],
-        gap=1,
-    )
-    return
-
-
+    wagen_antwort
+    return (wagen_antwort,)
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.vstack([
-        mo.md("""
-    ## Termin 6 · Fehlende Werte und neue Spalten
-
-    Prüfe mit `isna().sum()`, welche Werte in der Verkaufstabelle fehlen. Fehlende Mengen kannst du nicht ohne Begründung als null interpretieren. In der folgenden Übung probierst du zwei bewusste Behandlungen an einer kleinen Kopie.
-
-    ```python
-    mini = pd.DataFrame({
-        "Region": ["Dresden", None, "Leipzig"],
-        "Menge": [2, 1, None],
-        "Preis": [12.0, 12.0, 2.5],
-    })
-    mini.isna().sum()
-    ```
-
-    Ersetze fehlende Regionen durch `"Unbekannt"`. Erzeuge zusätzlich eine zweite Tabelle ohne Zeilen, deren Menge fehlt. Vergleiche die Zeilenzahlen, bevor du Umsatz berechnest.
-
-    ### Neue Spalten berechnen
-
-    Rechts von der Zuweisung steht der Ausdruck für die neue Spalte:
-
-    ```python
-    df["Umsatz_neu"] = df["Preis"] * df["Menge"]
-    ```
-
-    Pandas berechnet das Ergebnis zeilenweise. Für die folgenden Übungen erstellen wir eine Kopie, damit die Originaldaten unverändert bleiben.
-            """),
-        mo.hstack([
-                mo.image(src="public/05_newcolumn_1.svg", alt="Grafik zur Berechnung einer neuen DataFrame-Spalte", width=700),
-                mo.image(src="public/05_newcolumn_2.svg", alt="Grafik zur Berechnung einer neuen DataFrame-Spalte mit einem weiteren Beispiel", width=700),
-        ], widths=[1, 1], gap=1),
-        mo.md("*Die Bilder veranschaulichen das Berechnen zusätzlicher Spalten.*"),
-    ], gap=1)
-    return
-
-
-
-
-@app.cell
-def _(df_verkauf):
-    _beispiel_spalte = df_verkauf.assign(
-        Umsatz_neu=df_verkauf["Preis"] * df_verkauf["Menge"]
-    )
-    _beispiel_spalte[["Preis", "Menge", "Umsatz_neu"]].head()
-    return
-
-
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.vstack([
-        mo.md("""
-    ## Aggregationen und `groupby`
-
-    `sum`, `mean`, `min`, `max` und `count` fassen Werte zusammen. Mit `groupby` lassen sich diese Kennzahlen getrennt für jede Gruppe berechnen.
-
-    ```python
-    df_verkauf.groupby("Kategorie")["Umsatz"].sum()
-    ```
-
-    Die Gruppen werden aus den verschiedenen Werten in `Kategorie` gebildet.
-            """),
-        mo.hstack([
-                mo.image(src="public/06_aggregate.svg", alt="Grafik zur Zusammenfassung vieler Werte durch Aggregationen", width=650),
-                mo.image(src="public/06_valuecounts.svg", alt="Grafik zum Zählen von Häufigkeiten mit value_counts", width=650),
-        ], widths=[1, 1], gap=1),
-        mo.md("*Aggregation und Häufigkeitszählung fassen die Tabelle auf unterschiedliche Weise zusammen.*"),
-    ], gap=1)
-    return
-
-
-
-
-@app.cell
-def _(df_verkauf):
-    df_verkauf.groupby("Kategorie")["Umsatz"].sum().sort_values(ascending=False).round(2)
-    return
-
-
-
-
-@app.cell
-def _(df_verkauf):
-    df_verkauf["Zahlungsmethode"].value_counts()
-    return
-
-
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.vstack([
-        mo.md("""
-    ## Pivot und Pivot-Tabelle
-
-    `pivot()` stellt Daten um, wenn jede Kombination aus Zeilen- und Spaltenmerkmal eindeutig ist.
-
-    `pivot_table()` kann gleiche Kombinationen zusammenfassen. Die Angabe `aggfunc="sum"` bestimmt, wie mehrere Werte behandelt werden.
-
-    ```python
-    pd.pivot_table(
-        df_verkauf,
-        index="Region",
-        columns="Kategorie",
-        values="Umsatz",
-        aggfunc="sum",
-        fill_value=0,
-    )
-    ```
-            """),
-        mo.hstack([
-                mo.image(src="public/07_pivot.svg", alt="Grafik zum Umstellen einer Tabelle mit pivot", width=650),
-                mo.image(src="public/07_pivot_table.svg", alt="Grafik zur Zusammenfassung mit pivot_table", width=650),
-        ], widths=[1, 1], gap=1),
-        mo.md("*Die Diagramme zeigen den Unterschied zwischen Umordnen und Aggregieren.*"),
-    ], gap=1)
-    return
-
-
-
-
-@app.cell
-def _(df_verkauf, pd):
-    pd.pivot_table(
-        df_verkauf,
-        index="Region",
-        columns="Kategorie",
-        values="Umsatz",
-        aggfunc="sum",
-        fill_value=0,
-    ).round(0)
-    return
-
-
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    # Übung 1 · Zeilen und Spalten auswählen
-
-    Erstelle ein DataFrame mit den Spalten `Produkt` und `Umsatz`, aber nur mit Bestellungen aus Hamburg.
-
-    **Tipp:** `df_verkauf.loc[bedingung, ["Spalte1", "Spalte2"]]`
-    """)
-    return
-
-
-
-
-@app.cell
-def _(df_verkauf):
-    antwort_auswahl = None
-    # Ergänze die Auswahl nach Region und Spaltennamen.
-    antwort_auswahl
-    return (antwort_auswahl,)
-
-
-
-
-@app.cell(hide_code=True)
-def _(antwort_auswahl, df_verkauf, mo, pd, pruefhinweis):
-    _erwartet = df_verkauf.loc[
-        df_verkauf["Region"].eq("Hamburg"), ["Produkt", "Umsatz"]
-    ]
-    _richtig = (
-        isinstance(antwort_auswahl, pd.DataFrame)
-        and list(antwort_auswahl.columns) == ["Produkt", "Umsatz"]
-        and antwort_auswahl.reset_index(drop=True).equals(
-            _erwartet.reset_index(drop=True)
-        )
+def _(pruefhinweis, wagen_antwort):
+    _offen = wagen_antwort == (None, None, None, None, {})
+    _richtig = wagen_antwort == (
+        True,
+        True,
+        False,
+        3.5,
+        {"Brot": 2.5, "Käse": 4.0},
     )
     pruefhinweis(
-        True if _richtig else None if antwort_auswahl is None else False,
-        "Hamburger Bestellungen auswählen",
-        "Filtere zuerst die Region und übergib dann eine Liste mit genau den beiden Spaltennamen.",
+        None if _offen else _richtig,
+        "Übung 1 · Einkaufswagen mit Budget",
+        "Rechne zuerst aus, was schon im Wagen liegt, wie beim Summieren in Kurstag 2. Lege einen Artikel nur ab, wenn sein Preis noch ins Budget passt.",
     )
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.vstack([
+        mo.md("""
+    ## Vererbung und Polymorphismus
+
+    Vererbung beschreibt eine **Ist-ein**-Beziehung: Ein Student ist eine Person. Die Unterklasse übernimmt Attribute und Methoden und kann sie erweitern.
+
+    ```python
+    class Student(Person):
+        def __init__(self, name, nummer):
+            super().__init__(name)
+            self.nummer = nummer
+    ```
+
+    `super()` ruft Verhalten der Oberklasse auf.
+    """),
+        mo.center(mo.image(
+            src="public/KlassendiagrammVererbung.png",
+            alt="UML-Diagramm mit Vererbung von Student und Professor zu Person sowie einer Adresse als Bestandteil",
+            width=640,
+        )),
+        mo.md("*Links: Student und Professor sind Personen. Rechts: Eine Person lebt in einer Adresse — eine Hat-ein-Beziehung.*"),
+    ], gap=1)
+    return
+
+
+@app.cell
+def _():
+    class _Tier:
+        def __init__(self, name):
+            self.name = name
+
+        def laut_geben(self):
+            return "Ein Tier macht ein Geräusch."
+
+    class _Hund(_Tier):
+        def laut_geben(self):
+            return "Wuff!"
+
+    class _Katze(_Tier):
+        def laut_geben(self):
+            return "Miau!"
+
+    _tiere = [_Hund("Bello"), _Katze("Minka")]
+    [tier.laut_geben() for tier in _tiere]
+    return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # Übung 2 · Eine neue Spalte berechnen
+    ### Polymorphismus und Duck Typing
 
-    Erstelle eine Kopie von `df_verkauf` und ergänze `Umsatz_neu` mit `Preis * Menge`.
+    **Polymorphismus** heißt: Derselbe Methodenaufruf kann je nach Objekt ein anderes Verhalten haben.
 
-    **Tipp:** `df.copy()` erstellt eine Kopie. Danach kannst du `df["Neue_Spalte"] = Ausdruck` verwenden.
+    Bei **Duck Typing** zählt, welche Methoden ein Objekt bereitstellt. Es muss nicht von einer bestimmten Klasse erben.
+
+    ```python
+    def gib_alle_toene_aus(objekte):
+        return [objekt.laut_geben() for objekt in objekte]
+    ```
     """)
     return
 
 
-
-
 @app.cell
-def _(df_verkauf):
-    antwort_umsatz = None
-    # Erstelle eine Kopie und ergänze Umsatz_neu aus Preis und Menge.
-    antwort_umsatz
-    return (antwort_umsatz,)
+def _():
+    class _Hund:
+        def laut_geben(self):
+            return "Wuff!"
 
+    class _Katze:
+        def laut_geben(self):
+            return "Miau!"
 
+    class _Signal:
+        def laut_geben(self):
+            return "Pieps!"
+
+    _tiere_und_signal = [_Hund(), _Katze(), _Signal()]
+    [objekt.laut_geben() for objekt in _tiere_und_signal]
+    return
 
 
 @app.cell(hide_code=True)
-def _(antwort_umsatz, df_verkauf, mo, pd, pruefhinweis):
-    _richtig = False
-    if isinstance(antwort_umsatz, pd.DataFrame) and "Umsatz_neu" in antwort_umsatz:
-        _soll = (df_verkauf["Preis"] * df_verkauf["Menge"]).round(2)
-        _richtig = antwort_umsatz["Umsatz_neu"].round(2).equals(_soll)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(2, "Reisezeiten vergleichen"),
+        mo.md("""
+    Drei Wege führen zur Volkshochschule: mit dem Fahrrad, mit dem Bus oder zu Fuß.
+
+    `Fahrrad` und `Bus` erben von `Verkehrsmittel`. Ergänze in beiden Klassen die Methode `dauer(km)`, die die Fahrzeit in Minuten zurückgibt:
+
+    - Fahrrad: 4 Minuten pro Kilometer
+    - Bus: 5 Minuten Wartezeit, dann 2 Minuten pro Kilometer
+
+    `Fussweg` erbt nicht von `Verkehrsmittel`. Die Klasse bietet aber ebenfalls `dauer(km)` an und kann deshalb in derselben Liste stehen. Für 3 km soll `reisezeiten` die Liste `[12, 11, 36]` liefern.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _():
+    class Verkehrsmittel:
+        def dauer(self, km):
+            return None  # Die Unterklassen legen die Dauer fest.
+
+    class Fahrrad(Verkehrsmittel):
+        def dauer(self, km):
+            return None  # Ersetze None durch die Fahrzeit mit dem Fahrrad.
+
+    class Bus(Verkehrsmittel):
+        def dauer(self, km):
+            return None  # Ersetze None durch die Fahrzeit mit dem Bus.
+
+    class Fussweg:
+        def dauer(self, km):
+            return 12 * km
+
+    def reisezeiten(wege, km):
+        return [weg.dauer(km) for weg in wege]
+
+    reise_antwort = reisezeiten([Fahrrad(), Bus(), Fussweg()], 3)
+    reise_antwort
+    return (reise_antwort,)
+
+
+@app.cell(hide_code=True)
+def _(pruefhinweis, reise_antwort):
+    _offen = reise_antwort == [None, None, 36]
+    _richtig = reise_antwort == [12, 11, 36]
     pruefhinweis(
-        True if _richtig else None if antwort_umsatz is None else False,
-        "Umsatz berechnen",
-        'Eine passende Zeile für Zeile-Rechnung ist `df_verkauf["Preis"] * df_verkauf["Menge"]`.',
+        None if _offen else _richtig,
+        "Übung 2 · Reisezeiten vergleichen",
+        "Überschreibe `dauer(km)` in `Fahrrad` und in `Bus`. `reisezeiten` muss nicht prüfen, zu welcher Klasse ein Objekt gehört.",
     )
     return
-
-
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # Übung 3 · Nach Kategorie gruppieren
+    ### Komposition · ein Objekt enthält ein anderes
 
-    Berechne den Gesamtumsatz pro `Kategorie`. Sortiere anschließend nach dem Namen der Kategorie.
+    Komposition beschreibt eine **Hat-ein**-Beziehung: Ein Kurs hat eine Kursleitung. Die Objekte bleiben eigenständig; der Kurs kann eine Aufgabe an die Kursleitung delegieren.
 
-    **Tipp:** `groupby("Kategorie")["Umsatz"].sum().sort_index()`
+    Vererbung passt zu „ist ein“. Komposition passt zu „hat ein“.
     """)
     return
 
 
-
-
 @app.cell
-def _(df_verkauf):
-    antwort_gruppierung = None
-    # Gruppiere nach Kategorie und berechne den Gesamtumsatz.
-    antwort_gruppierung
-    return (antwort_gruppierung,)
+def _():
+    class Dozent:
+        def __init__(self, name):
+            self.name = name
 
+        def vorstellen(self):
+            return f"Kursleitung: {self.name}"
 
+    class _Kurs:
+        def __init__(self, titel, dozent):
+            self.titel = titel
+            self.dozent = dozent
 
+        def kursleitung_anzeigen(self):
+            return self.dozent.vorstellen()
 
-@app.cell(hide_code=True)
-def _(antwort_gruppierung, df_verkauf, mo, pd, pruefhinweis):
-    _soll = df_verkauf.groupby("Kategorie")["Umsatz"].sum().sort_index().round(2)
-    _richtig = False
-    if isinstance(antwort_gruppierung, pd.Series):
-        _richtig = antwort_gruppierung.sort_index().round(2).equals(_soll)
-    elif isinstance(antwort_gruppierung, pd.DataFrame) and "Umsatz" in antwort_gruppierung:
-        _richtig = antwort_gruppierung["Umsatz"].sort_index().round(2).equals(_soll)
-    pruefhinweis(
-        True if _richtig else None if antwort_gruppierung is None else False,
-        "Umsatz pro Kategorie",
-        'Nach `groupby("Kategorie")` wählst du die Umsatzspalte aus und addierst sie mit `sum()`.',
-    )
+    _kurs = _Kurs("Python", Dozent("Sam"))
+    _kurs.kursleitung_anzeigen()
     return
-
-
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # Übung 4 · Pivot-Tabelle erstellen
+    ## Module und Packages
 
-    Erstelle eine Pivot-Tabelle mit `Kategorie` als Zeilen, `Region` als Spalten und der Summe von `Umsatz` als Werten. Fehlende Kombinationen sollen den Wert 0 erhalten.
+    Ein **Modul** ist eine Python-Datei. Ein **Package** ist ein Verzeichnis mit zusammengehörigen Modulen und einer `__init__.py`.
 
-    **Tipp:** `pd.pivot_table(..., aggfunc="sum", fill_value=0)`
+    ```text
+    kursverwaltung/
+    ├── __init__.py
+    ├── personen.py
+    ├── kurse.py
+    └── verwaltung.py
+    ```
+
+    `__init__.py` legt mit fest, welche Namen über das Package importiert werden können.
     """)
     return
 
 
-
-
-@app.cell
-def _(df_verkauf, pd):
-    antwort_pivot = None
-    # Erstelle die Pivot-Tabelle mit Kategorie, Region und Umsatz.
-    antwort_pivot
-    return (antwort_pivot,)
-
-
-
-
-@app.cell(hide_code=True)
-def _(antwort_pivot, df_verkauf, mo, pd, pruefhinweis):
-    _soll = pd.pivot_table(
-        df_verkauf,
-        index="Kategorie",
-        columns="Region",
-        values="Umsatz",
-        aggfunc="sum",
-        fill_value=0,
-    )
-    _richtig = False
-    if isinstance(antwort_pivot, pd.DataFrame):
-        _gegeben = antwort_pivot.fillna(0).sort_index().sort_index(axis=1).round(2)
-        _erwartet = _soll.sort_index().sort_index(axis=1).round(2)
-        _richtig = _gegeben.equals(_erwartet)
-    pruefhinweis(
-        True if _richtig else None if antwort_pivot is None else False,
-        "Umsätze als Pivot-Tabelle anzeigen",
-        "Prüfe Index, Spalten, Wertespalte und Aggregation. Für jede Kategorie-Region-Kombination wird der Umsatz addiert.",
-    )
-    return
-
-
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Zusatzteil · Daten selbst erkunden
+    ### Importieren
 
-    Probiere weitere Fragen an `df_verkauf`:
+    ```python
+    import math
+    math.sqrt(81)
 
-    - Welche fünf Produkte haben den höchsten Gesamtumsatz?
-    - Wie viele Bestellungen gibt es je Zahlungsmethode?
-    - Wie hoch ist der durchschnittliche Umsatz je Region?
-    - Was ändert sich in einer Pivot-Tabelle, wenn du `sum` durch `mean` ersetzt?
+    from math import sqrt
+    sqrt(81)
 
-    Verwende bei Bedarf `head()` oder `sort_values()` für eine übersichtliche Ausgabe.
+    import math as mathe
+    mathe.pi
+    ```
+
+    Benenne genau, woher ein importierter Name kommt. `from modul import *` vermeiden, weil es unklar macht, welche Namen verwendet werden.
     """)
     return
 
 
-
-
 @app.cell
-def _(df_verkauf):
-    df_verkauf.groupby("Produkt")["Umsatz"].sum().sort_values(ascending=False).head(5).round(2)
+def _():
+    from simple_math_package import add, subtract
+
+    (add(2, 3), subtract(10, 4))
     return
 
 
+@app.cell
+def _():
+    from kursverwaltung import Kurs as _Kurs
+    from kursverwaltung import Kursverwaltung as _Kursverwaltung
+    from kursverwaltung import Student as _Student
+
+    _kurs = _Kurs("Python für Einsteiger", max_teilnehmende=2)
+    _mara = _Student("Mara", student_id=1)
+    _verwaltung = _Kursverwaltung()
+    _verwaltung.kurs_hinzufuegen(_kurs)
+    _verwaltung.student_einschreiben(_mara, _kurs.titel)
+    (_verwaltung.kurs_anzeigen(), _kurs.teilnehmende_namen())
+    return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Rückblick
+    ## Das nehme ich mit
 
-    - Welche Methode verwendest du, wenn du Zeilen anhand einer Bedingung auswählst?
-    - Wann ist `iloc` hilfreich, und wann sind Spaltennamen mit `loc` sicherer?
-    - Was kann `pivot_table`, das `pivot` nicht kann?
+    - Klassen verbinden benannte Daten mit passendem Verhalten.
+    - Methoden können den Zustand eines Objekts verändern.
+    - Vererbung bedeutet „ist ein“, Komposition bedeutet „hat ein“.
+    - Duck Typing nutzt gemeinsames Verhalten, auch wenn Objekte nicht dieselbe Klasse haben.
+    - Module und Packages halten Python-Code übersichtlich.
 
-    **Notizen:** Schreibe einen Merksatz auf, der dir beim nächsten Datensatz hilft.
+    **Rückblick:** Welches Beispiel möchtest du noch einmal selbst verändern?
     """)
     return
 
