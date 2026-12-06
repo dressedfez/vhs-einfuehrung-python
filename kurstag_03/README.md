@@ -30,7 +30,7 @@ Alle Befehle im Ordner `kurstag_03` ausführen. Voraussetzung ist eine installie
 Präsentation starten:
 
 ```sh
-uv run --script kurstag_03_folien.py
+uvx marimo run kurstag_03_folien.py
 ```
 
 Für Live-Coding und die Folienansicht:
