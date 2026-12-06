@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.13"
 # dependencies = [
-#     "marimo==0.25.2",
+#     "marimo",
 #     "pandas==2.3.3",
 #     "openpyxl==3.1.5",
 # ]
@@ -71,7 +71,7 @@ def _(mo):
 
     ## So arbeitest du mit dem Notebook
 
-    - Im Ordner `kurstag_05` starten: `uvx --from "marimo==0.25.2" marimo edit kurstag_05_teilnehmende.py`.
+    - Im Ordner `kurstag_05` starten: `uvx marimo edit kurstag_05_teilnehmende.py`.
     - Eine Codezelle mit **Shift+Enter** ausführen.
     - Erst überlegen, welche Zeilen und Spalten du brauchst, dann Code schreiben und das Ergebnis prüfen.
     - **Neutral:** Aufgabe noch offen · **Orange:** Hinweis beachten · **Grün:** Prüfung bestanden.

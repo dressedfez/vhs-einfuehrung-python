@@ -22,7 +22,7 @@ uv run --script kurstag_07_folien.py
 Für Live-Coding und die Folienansicht:
 
 ```sh
-uvx --from "marimo==0.25.2" marimo edit kurstag_07_folien.py
+uvx marimo edit kurstag_07_folien.py
 ```
 
 Die Datei `layouts/kurstag_07_folien.slides.json` aktiviert das Folienlayout. Mit den Pfeiltasten blättern; **C** blendet den Code der aktuellen Folie ein.
@@ -30,7 +30,7 @@ Die Datei `layouts/kurstag_07_folien.slides.json` aktiviert das Folienlayout. Mi
 ## Arbeitsheft für Teilnehmende
 
 ```sh
-uvx --from "marimo==0.25.2" marimo edit kurstag_07_teilnehmende.py
+uvx marimo edit kurstag_07_teilnehmende.py
 ```
 
 Codezellen mit **Shift+Enter** ausführen. Die Basisübungen behandeln Monatsumsätze, den Umsatzvergleich nach Region, Histogramme und interaktive Plotly-Balkendiagramme. Das abschließende Projekt führt von einer selbst gewählten Verkaufsfrage bis zum beschrifteten Diagramm und einer kurzen Interpretation. Lösungen der Basisübungen stehen in der Folienpräsentation.
@@ -40,8 +40,8 @@ Das offizielle VHS-Dresden-Logo liegt unter `public/vhs-dresden-logo.png` und wi
 ## HTML zum Weitergeben
 
 ```sh
-uvx --from "marimo==0.25.2" marimo export html kurstag_07_folien.py -o kurstag_07_folien.html
-uvx --from "marimo==0.25.2" marimo export html kurstag_07_teilnehmende.py -o kurstag_07_teilnehmende.html
+uvx marimo export html kurstag_07_folien.py -o kurstag_07_folien.html
+uvx marimo export html kurstag_07_teilnehmende.py -o kurstag_07_teilnehmende.html
 ```
 
 Der statische Export enthält Texte und berechnete Beispiele. Für interaktive Auswahlfelder und das erneute Ausführen von Python die laufende Marimo-Anwendung verwenden.

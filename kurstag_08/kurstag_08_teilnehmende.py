@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#     "marimo==0.25.2",
+#     "marimo",
 #     "matplotlib==3.10.8",
 #     "numpy==2.4.2",
 #     "pillow==12.0.0",
@@ -83,7 +83,7 @@ def _(mo):
 
     ## So arbeitest du mit dem Notebook
 
-    - Im Ordner `kurstag_08` starten: `uvx --from "marimo==0.25.2" marimo edit kurstag_08_teilnehmende.py`.
+    - Im Ordner `kurstag_08` starten: `uvx marimo edit kurstag_08_teilnehmende.py`.
     - Codezellen mit **Shift+Enter** ausführen.
     - Ersetze in jeder Übungszelle `None` durch deinen Ausdruck.
     - **Neutral:** Aufgabe noch offen · **Orange:** Ergebnis prüfen · **Grün:** Rückmeldung bestanden.

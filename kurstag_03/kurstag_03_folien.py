@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.13"
 # dependencies = [
-#     "marimo==0.25.2",
+#     "marimo",
 # ]
 # ///
 
@@ -129,7 +129,7 @@ def _(mo):
     Für Live-Coding und die Folienansicht:
 
     ```sh
-    uvx --from "marimo==0.25.2" marimo edit kurstag_03_folien.py
+    uvx marimo edit kurstag_03_folien.py
     ```
 
     Mit den Pfeiltasten blättern. **C** öffnet den Code der aktuellen Zelle; **Shift+Enter** führt sie aus.

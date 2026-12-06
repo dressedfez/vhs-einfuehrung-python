@@ -18,13 +18,13 @@ Alle Befehle im Ordner `kurstag_02` ausführen. Voraussetzung ist eine installie
 Präsentation starten:
 
 ```sh
-uvx --from "marimo==0.25.2" marimo run kurstag_02_folien.py
+uvx marimo run kurstag_02_folien.py
 ```
 
 Für Live-Coding und die Folienansicht:
 
 ```sh
-uvx --from "marimo==0.25.2" marimo edit kurstag_02_folien.py
+uvx marimo edit kurstag_02_folien.py
 ```
 
 Die Datei `layouts/kurstag_02_folien.slides.json` aktiviert das Folienlayout. Falls nötig, in der App-Vorschau das Layout **Slides** auswählen. Mit den Pfeiltasten navigieren; mit **C** den Code der aktuellen Zelle einblenden. Jedes Beispiel steht auf einer eigenen Folie. Erklärung, Python-Code und Ergebnis sind untereinander angeordnet.
@@ -34,7 +34,7 @@ Die Datei `layouts/kurstag_02_folien.slides.json` aktiviert das Folienlayout. Fa
 Im Ordner `kurstag_02` starten:
 
 ```sh
-uvx --from "marimo==0.25.2" marimo edit kurstag_02_teilnehmende.py
+uvx marimo edit kurstag_02_teilnehmende.py
 ```
 
 Im Kurs kopieren die Teilnehmenden das Arbeitsheft in ihr eigenes uv-Projekt aus Kurstag 1 und starten es dort mit `uv run marimo edit kurstag_02_teilnehmende.py`.
@@ -48,14 +48,14 @@ Der gemeinsame Grundteil führt durch Operatoren, Vergleiche und Bedingungen, `w
 Der Pillow-Bildausschnitt ist ebenfalls freiwillig und benötigt das Zusatzpaket. Im eigenen Projekt: `uv add "pillow==12.1.1"`. Ohne Projekt:
 
 ```sh
-uvx --with "pillow==12.1.1" --from "marimo==0.25.2" marimo edit kurstag_02_teilnehmende.py
+uvx --with "pillow==12.1.1" marimo edit kurstag_02_teilnehmende.py
 ```
 
 ## HTML zum Weitergeben
 
 ```sh
-uvx --from "marimo==0.25.2" marimo export html kurstag_02_folien.py -o kurstag_02_folien.html
-uvx --from "marimo==0.25.2" marimo export html kurstag_02_teilnehmende.py -o kurstag_02_teilnehmende.html
+uvx marimo export html kurstag_02_folien.py -o kurstag_02_folien.html
+uvx marimo export html kurstag_02_teilnehmende.py -o kurstag_02_teilnehmende.html
 ```
 
 Der statische Export enthält die Textinhalte und berechneten Beispiele. Für interaktive Eingaben und das erneute Ausführen von Python die laufende marimo-Anwendung verwenden.

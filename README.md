@@ -41,7 +41,7 @@ uv lässt sich unter Windows, macOS und Linux installieren. Die offizielle
 Anleitung mit den Befehlen für alle Betriebssysteme steht hier:
 [uv installieren](https://docs.astral.sh/uv/getting-started/installation/).
 
-Danach legt man ein eigenes uv-Projekt an und fügt marimo in der Kursversion
+Danach legt man ein eigenes uv-Projekt an und fügt marimo
 hinzu:
 
 ```sh

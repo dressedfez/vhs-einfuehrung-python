@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.13"
 # dependencies = [
-#     "marimo==0.25.2",
+#     "marimo",
 # ]
 # ///
 
@@ -221,7 +221,7 @@ def _(mo):
     Im eigenen Projektordner marimo einmalig hinzufügen:
 
     ```sh
-    uv add "marimo==0.25.2"
+    uv add marimo
     ```
 
     Danach das Arbeitsheft zum Bearbeiten öffnen:

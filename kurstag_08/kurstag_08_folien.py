@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#     "marimo==0.25.2",
+#     "marimo",
 #     "matplotlib==3.10.8",
 #     "numpy==2.4.2",
 #     "pillow==12.0.0",

@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.13"
 # dependencies = [
-#     "marimo==0.25.2",
+#     "marimo",
 #     "pandas==2.3.3",
 #     "openpyxl==3.1.5",
 # ]

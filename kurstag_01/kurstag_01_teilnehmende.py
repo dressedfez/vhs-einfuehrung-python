@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.13"
 # dependencies = [
-#     "marimo==0.25.2",
+#     "marimo",
 # ]
 # ///
 
@@ -54,7 +54,7 @@ def _(mo):
 
     ## So arbeitest du mit dem Notebook
 
-    - Im eigenen Projektordner einmalig `uv add "marimo==0.25.2"` ausführen, dann starten mit `uv run marimo edit kurstag_01_teilnehmende.py`.
+    - Im eigenen Projektordner einmalig `uv add marimo` ausführen, dann starten mit `uv run marimo edit kurstag_01_teilnehmende.py`.
     - Bearbeite die sichtbaren Python-Zellen und führe sie mit **Shift+Enter** aus.
     - **Neutral:** noch offen · **Orange:** Hinweis beachten · **Grün:** Prüfung bestanden.
     - `None` ist ein Platzhalter für eine noch offene Antwort. Ersetze ihn durch deinen Code.

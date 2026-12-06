@@ -36,7 +36,7 @@ uv run --script kurstag_03_folien.py
 Für Live-Coding und die Folienansicht:
 
 ```sh
-uvx --from "marimo==0.25.2" marimo edit kurstag_03_folien.py
+uvx marimo edit kurstag_03_folien.py
 ```
 
 Die Datei `layouts/kurstag_03_folien.slides.json` aktiviert das Folienlayout. Falls nötig, in der App-Vorschau das Layout **Slides** auswählen. Mit den Pfeiltasten blättern; **C** blendet den Code der aktuellen Zelle ein. Jedes Beispiel steht auf einer eigenen Folie.
@@ -46,7 +46,7 @@ Die Datei `layouts/kurstag_03_folien.slides.json` aktiviert das Folienlayout. Fa
 Im Ordner `kurstag_03` starten:
 
 ```sh
-uvx --from "marimo==0.25.2" marimo edit kurstag_03_teilnehmende.py
+uvx marimo edit kurstag_03_teilnehmende.py
 ```
 
 Die Codezellen mit **Shift+Enter** ausführen. Die vier Basisübungen behandeln Standardwerte und Rückgabewerte, `map` und `filter`, Klassenmethoden und Polymorphismus. Die Rückmeldungen prüfen Ergebnisse und geben Hinweise, ohne einen bestimmten Lösungsweg vorzuschreiben. Musterlösungen stehen in der Folienpräsentation.
@@ -56,8 +56,8 @@ Die Abschnitte **Zusatzteil** vertiefen innere Funktionen und `reduce`. Die Modu
 ## HTML zum Weitergeben
 
 ```sh
-uvx --from "marimo==0.25.2" marimo export html kurstag_03_folien.py -o kurstag_03_folien.html
-uvx --from "marimo==0.25.2" marimo export html kurstag_03_teilnehmende.py -o kurstag_03_teilnehmende.html
+uvx marimo export html kurstag_03_folien.py -o kurstag_03_folien.html
+uvx marimo export html kurstag_03_teilnehmende.py -o kurstag_03_teilnehmende.html
 ```
 
 Der statische Export enthält die Textinhalte und berechneten Beispiele. Für das erneute Ausführen von Python die laufende marimo-Anwendung verwenden.

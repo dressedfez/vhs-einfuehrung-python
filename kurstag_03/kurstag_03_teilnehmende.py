@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.13"
 # dependencies = [
-#     "marimo==0.25.2",
+#     "marimo",
 # ]
 # ///
 
@@ -53,7 +53,7 @@ def _(mo):
 
     ## So arbeitest du mit dem Notebook
 
-    - Im Ordner `kurstag_03` starten: `uvx --from "marimo==0.25.2" marimo edit kurstag_03_teilnehmende.py`.
+    - Im Ordner `kurstag_03` starten: `uvx marimo edit kurstag_03_teilnehmende.py`.
     - Eine Codezelle mit **Shift+Enter** ausführen.
     - Erst vermuten, dann ausführen, dann das Ergebnis erklären.
     - **Neutral:** Aufgabe noch offen · **Orange:** Hinweis beachten · **Grün:** Prüfung bestanden.

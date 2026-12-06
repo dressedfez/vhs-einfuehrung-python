@@ -25,7 +25,7 @@ Im Ordner `kurstag_06`:
 
 ```sh
 uv run --script kurstag_06_folien.py
-uvx --from "marimo==0.25.2" marimo edit kurstag_06_teilnehmende.py
+uvx marimo edit kurstag_06_teilnehmende.py
 ```
 
 Die Datei `layouts/kurstag_06_folien.slides.json` aktiviert die Folienansicht.

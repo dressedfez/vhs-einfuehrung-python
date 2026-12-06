@@ -36,7 +36,7 @@ fügen dort einmalig marimo hinzu und starten es mit uv (wie in der PowerPoint,
 Folien 16 und 19):
 
 ```sh
-uv add "marimo==0.25.2"
+uv add marimo
 uv run marimo edit kurstag_01_teilnehmende.py
 ```
 
@@ -84,7 +84,7 @@ verwenden.
 
 Diese Befehle setzen voraus, dass marimo bereits installiert und im aktuellen
 Terminal verfügbar ist. Ohne Installation kannst du es einmalig mit `uvx`
-starten, zum Beispiel: `uvx --from "marimo==0.25.2" marimo run kurstag_01_folien.py`.
+starten, zum Beispiel: `uvx marimo run kurstag_01_folien.py`.
 
 Die Datei `layouts/kurstag_01_folien.slides.json` aktiviert das Folienlayout.
 Falls nötig, in der App-Vorschau das Layout **Slides** auswählen.
