@@ -18,6 +18,10 @@ Abschnitte „Funktionen“, „Parameter und Argumente“, „Rückgabewerte“
 So bleibt Zeit, Funktionen selbst zu schreiben und die Fehlerausgaben gemeinsam zu lesen, bevor in Kurstag 4 Klassen und Dateistruktur dazukommen.
 
 
+## Folien als PowerPoint und Keynote
+
+Im Ordner [Folien](Folien) liegen die Inhalte der marimo-Folien als [Kurstag_03.pptx](Folien/Kurstag_03.pptx), [Kurstag_03.key](Folien/Kurstag_03.key) und [Kurstag_03.pdf](Folien/Kurstag_03.pdf) im Stil der Kurstag-1-Präsentation. Die Übungen sind mit „Jetzt Übung 1 von 2 · im Arbeitsheft“ (orange) markiert, die Musterlösungen folgen direkt danach (grün). Die Sprechernotizen nennen den passenden Abschnitt im Arbeitsheft.
+
 ## Folien starten
 
 Alle Befehle im Ordner `kurstag_03` ausführen. Voraussetzung ist eine installierte Version von [uv](https://docs.astral.sh/).

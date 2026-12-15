@@ -11,6 +11,10 @@ Für Kurstag 2 gibt es zwei aufbereitete Notebooks:
 
 Das ursprüngliche Notebook [kurstag_02.py](kurstag_02.py) bleibt als Ausgangsmaterial erhalten.
 
+## Folien als PowerPoint und Keynote
+
+Im Ordner [Folien](Folien) liegen die Inhalte der marimo-Folien als [Kurstag_02.pptx](Folien/Kurstag_02.pptx), [Kurstag_02.key](Folien/Kurstag_02.key) und [Kurstag_02.pdf](Folien/Kurstag_02.pdf) im Stil der Kurstag-1-Präsentation. Die Übungen sind mit „Jetzt Übung 1 von 5 · im Arbeitsheft“ (orange) markiert, die Musterlösungen folgen direkt danach (grün). Die Sprechernotizen nennen den passenden Abschnitt im Arbeitsheft.
+
 ## Folien starten
 
 Alle Befehle im Ordner `kurstag_02` ausführen. Voraussetzung ist eine installierte Version von [uv](https://docs.astral.sh/uv/).

@@ -18,6 +18,10 @@ Mit „Klassen und Objekte“ beginnen, dann Vererbung, Polymorphismus und Kompo
 
 Folien und Arbeitsheft zeigen zwei lokale Abbildungen aus `public/`: `Klassendiagramm.png` ordnet Klassenname, Eigenschaften und Methoden ein; `KlassendiagrammVererbung.png` veranschaulicht die Ist-ein- und Hat-ein-Beziehungen.
 
+## Folien als PowerPoint und Keynote
+
+Im Ordner [Folien](Folien) liegen dieselben Inhalte als [Kurstag_04.pptx](Folien/Kurstag_04.pptx), [Kurstag_04.key](Folien/Kurstag_04.key) und [Kurstag_04.pdf](Folien/Kurstag_04.pdf) im Stil der Kurstag-1-Präsentation. Die Übungen sind wie in den marimo-Folien mit „Jetzt Übung 1 von 2 · im Arbeitsheft“ (orange) markiert, die Musterlösungen folgen direkt danach (grün). Die Sprechernotizen enthalten Zeiten und Hinweise zum Arbeitsheft.
+
 ## Folien starten
 
 Alle Befehle im Ordner `kurstag_04` ausführen. Voraussetzung ist eine installierte Version von [uv](https://docs.astral.sh/).

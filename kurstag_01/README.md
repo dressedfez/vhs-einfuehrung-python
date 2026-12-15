@@ -23,6 +23,10 @@ Die folgenden Abschnitte beschreiben die marimo-Notebooks.
 Definitionen, Regeln, Eigenschaften und Warnungen sind in beiden aufbereiteten
 Notebooks durch Admonitions (`note`, `tip`, `attention`) hervorgehoben.
 
+## Folien als PowerPoint und Keynote
+
+Im Ordner [Folien](Folien) liegen die Inhalte der marimo-Folien als [Kurstag_01.pptx](Folien/Kurstag_01.pptx), [Kurstag_01.key](Folien/Kurstag_01.key) und [Kurstag_01.pdf](Folien/Kurstag_01.pdf) im Stil der Kurstag-1-Präsentation. Die Übungen sind mit „Jetzt Übung 1 von 4 · im Arbeitsheft“ (orange) markiert, die Musterlösungen folgen direkt danach (grün). Die Sprechernotizen nennen den passenden Abschnitt im Arbeitsheft.
+
 ## Arbeitsheft für Teilnehmende
 
 Im Ordner `kurstag_01` starten:
