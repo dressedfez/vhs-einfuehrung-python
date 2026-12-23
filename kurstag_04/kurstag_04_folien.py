@@ -29,17 +29,48 @@ def _():
 def _(mo):
     import pprint as _pprint
 
-    def beispiel(titel, erklaerung, code, ergebnis):
-        ausgabe = _pprint.pformat(
-            ergebnis, width=88, compact=True, sort_dicts=False
+    def folientext(erklaerung, code, ergebnis, aufrufe, untereinander=False):
+        """Mit aufrufe stehen neben (oder unter) dem Code die Aufrufe mit Ergebnissen."""
+        if aufrufe is None:
+            ausgabe = _pprint.pformat(
+                ergebnis, width=88, compact=True, sort_dicts=False
+            )
+            return mo.md(
+                f"{erklaerung}\n\n"
+                f"**Python-Code**\n\n```python\n{code}\n```\n\n"
+                f"**Ergebnis**\n\n```text\n{ausgabe}\n```"
+            )
+        grenze = 24 if untereinander else 8
+        breite = max(
+            (len(a) for a, *wert in aufrufe if wert and len(repr(wert[0])) <= grenze),
+            default=0,
         )
-        return mo.md(
-            f"## {titel}\n\n"
-            f"{erklaerung}\n\n"
-            f"**Python-Code**\n\n"
-            f"```python\n{code}\n```\n\n"
-            f"**Ergebnis**\n\n"
-            f"```text\n{ausgabe}\n```"
+        zeilen = []
+        for aufruf, *wert in aufrufe:
+            if not wert:
+                zeilen.append(aufruf)
+            elif len(repr(wert[0])) > grenze:
+                zeilen += [aufruf, f"# {wert[0]!r}"]
+            else:
+                zeilen.append(f"{aufruf:<{breite}}  # {wert[0]!r}")
+        aufruftext = "\n".join(zeilen)
+        spalten = "1fr" if untereinander else "auto auto"
+        links = mo.md(f"**Python-Code**\n\n```python\n{code}\n```")
+        rechts = mo.md(f"**Aufrufe und Ergebnisse**\n\n```python\n{aufruftext}\n```")
+        return mo.Html(
+            f"{mo.md(erklaerung).text}"
+            "<style>.vhs-aufrufe .codehilite, .vhs-aufrufe .codehilite pre "
+            "{ font-size: 1.12rem; }</style>"
+            '<div class="vhs-aufrufe" style="display:grid;'
+            f'grid-template-columns:{spalten};gap:1.2rem;align-items:start">'
+            f"<div>{links.text}</div><div>{rechts.text}</div></div>"
+        )
+
+    def beispiel(
+        titel, erklaerung, code, ergebnis=None, aufrufe=None, untereinander=False
+    ):
+        return folientext(
+            f"## {titel}\n\n{erklaerung}", code, ergebnis, aufrufe, untereinander
         )
 
     def uebung_kopf(nummer, titel, art="uebung", gesamt=3):
@@ -60,19 +91,12 @@ def _(mo):
             f'line-height:1.2">{titel}</div></div>'
         )
 
-    def loesung(nummer, titel, erklaerung, code, ergebnis):
-        ausgabe = _pprint.pformat(
-            ergebnis, width=88, compact=True, sort_dicts=False
-        )
+    def loesung(
+        nummer, titel, erklaerung, code, ergebnis=None, aufrufe=None, untereinander=False
+    ):
         return mo.vstack([
             uebung_kopf(nummer, titel, "loesung"),
-            mo.md(
-                f"{erklaerung}\n\n"
-                f"**Python-Code**\n\n"
-                f"```python\n{code}\n```\n\n"
-                f"**Ergebnis**\n\n"
-                f"```text\n{ausgabe}\n```"
-            ),
+            folientext(erklaerung, code, ergebnis, aufrufe, untereinander),
         ])
 
     return beispiel, loesung, uebung_kopf
@@ -256,18 +280,18 @@ def _(beispiel):
             self.teilnehmende.append(name)
             return True
 
-    _python_kurs = _Kurs("Python", max_plaetze=2)
-    _ergebnis = (
-        _python_kurs.anmelden("Mara"),
-        _python_kurs.anmelden("Timo"),
-        _python_kurs.anmelden("Noah"),
-        _python_kurs.teilnehmende,
-    )
+    _python_kurs = _Kurs("Python")
     beispiel(
         "Methoden ändern den Zustand",
-        "Die Methode `anmelden` verändert die Liste der Teilnehmenden und gibt zurück, ob die Anmeldung gelungen ist.",
-        'kurs = Kurs("Python", max_plaetze=2)\nkurs.anmelden("Mara")\nkurs.anmelden("Timo")\nkurs.anmelden("Noah")',
-        _ergebnis,
+        "Die Methode `anmelden` verändert die Liste der Teilnehmenden und gibt zurück, ob die Anmeldung gelungen ist. Der dritte Platz fehlt.",
+        "class Kurs:\n    def __init__(self, titel, max_plaetze=2):\n        self.titel = titel\n        self.max_plaetze = max_plaetze\n        self.teilnehmende = []\n\n    def anmelden(self, name):\n        if len(self.teilnehmende) >= self.max_plaetze:\n            return False\n        self.teilnehmende.append(name)\n        return True",
+        aufrufe=[
+            ('kurs = Kurs("Python")',),
+            ('kurs.anmelden("Mara")', _python_kurs.anmelden("Mara")),
+            ('kurs.anmelden("Timo")', _python_kurs.anmelden("Timo")),
+            ('kurs.anmelden("Noah")', _python_kurs.anmelden("Noah")),
+            ("kurs.teilnehmende", _python_kurs.teilnehmende),
+        ],
     )
     return
 
@@ -323,19 +347,19 @@ def _(loesung):
             return self.budget - sum(self.artikel.values())
 
     _wagen = _Einkaufswagen(10)
-    _ergebnis = (
-        _wagen.hinzufuegen("Brot", 2.5),
-        _wagen.hinzufuegen("Käse", 4.0),
-        _wagen.hinzufuegen("Wein", 8.0),
-        _wagen.restbudget(),
-        _wagen.artikel,
-    )
     loesung(
         1,
         "Einkaufswagen mit Budget",
         "`restbudget()` rechnet aus dem Dictionary aus, was noch frei ist. `hinzufuegen` nutzt diese Methode und verändert den Wagen nur, wenn der Preis passt.",
         "def hinzufuegen(self, name, preis):\n    if preis > self.restbudget():\n        return False\n    self.artikel[name] = preis\n    return True\n\ndef restbudget(self):\n    return self.budget - sum(self.artikel.values())",
-        _ergebnis,
+        aufrufe=[
+            ("wagen = Einkaufswagen(10)",),
+            ('wagen.hinzufuegen("Brot", 2.5)', _wagen.hinzufuegen("Brot", 2.5)),
+            ('wagen.hinzufuegen("Käse", 4.0)', _wagen.hinzufuegen("Käse", 4.0)),
+            ('wagen.hinzufuegen("Wein", 8.0)', _wagen.hinzufuegen("Wein", 8.0)),
+            ("wagen.restbudget()", _wagen.restbudget()),
+            ("wagen.artikel", _wagen.artikel),
+        ],
     )
     return
 
@@ -390,9 +414,12 @@ def _(beispiel):
     rechteck = Rechteck(4, 3)
     beispiel(
         "Eine Methode anpassen",
-        "`Rechteck` liefert seine eigene Berechnung für `flaeche`.",
-        "class Rechteck(Form):\n    def flaeche(self):\n        return self.breite * self.hoehe",
-        rechteck.flaeche(),
+        "`Rechteck` erbt von `Form` und liefert seine eigene Berechnung für `flaeche`.",
+        "class Form:\n    def flaeche(self):\n        return 0\n\nclass Rechteck(Form):\n    def __init__(self, breite, hoehe):\n        self.breite = breite\n        self.hoehe = hoehe\n\n    def flaeche(self):\n        return self.breite * self.hoehe",
+        aufrufe=[
+            ("rechteck = Rechteck(4, 3)",),
+            ("rechteck.flaeche()", rechteck.flaeche()),
+        ],
     )
     return
 
@@ -400,8 +427,9 @@ def _(beispiel):
 @app.cell
 def _(beispiel):
     class _Student:
-        def __init__(self, name):
+        def __init__(self, name, matrikelnummer):
             self.name = name
+            self.matrikelnummer = matrikelnummer
 
         def beschreibung(self):
             return f"Student: {self.name}"
@@ -414,12 +442,15 @@ def _(beispiel):
         def beschreibung(self):
             return f"Dozent: {self.name} · {self.fach}"
 
-    _personen = [_Student("Mara"), _Dozent("Sam", "Python")]
+    _personen = [_Student("Mara", 47), _Dozent("Sam", "Python")]
     beispiel(
         "Polymorphismus · gleicher Aufruf",
         "Beide Objekte verstehen `beschreibung()`. Der Aufruf bleibt gleich; das Ergebnis hängt vom konkreten Objekt ab.",
-        "for person in personen:\n    person.beschreibung()",
-        [person.beschreibung() for person in _personen],
+        'class Student:\n    def __init__(self, name, matrikelnummer):\n        self.name = name\n        self.matrikelnummer = matrikelnummer\n\n    def beschreibung(self):\n        return f"Student: {self.name}"\n\nclass Dozent:\n    def __init__(self, name, fach):\n        self.name = name\n        self.fach = fach\n\n    def beschreibung(self):\n        return f"Dozent: {self.name} · {self.fach}"',
+        aufrufe=[
+            ('personen = [\n    Student("Mara", 47),\n    Dozent("Sam", "Python"),\n]\nfor person in personen:\n    print(person.beschreibung())',),
+            *[(f"# {person.beschreibung()}",) for person in _personen],
+        ],
     )
     return
 
@@ -440,8 +471,11 @@ def _(beispiel):
     beispiel(
         "Duck Typing · passendes Verhalten",
         "`Gast` muss nicht von `Student` erben. Es reicht, dass das Objekt die aufgerufene Methode `beschreibung()` anbietet.",
-        "def drucke_beschreibungen(objekte):\n    return [objekt.beschreibung() for objekt in objekte]",
-        _ergebnis,
+        'class Gast:\n    def __init__(self, name):\n        self.name = name\n\n    def beschreibung(self):\n        return f"Gast: {self.name}"\n\ndef drucke_beschreibungen(objekte):\n    return [objekt.beschreibung() for objekt in objekte]',
+        aufrufe=[
+            ('gast = Gast("Noah")',),
+            ("drucke_beschreibungen([gast])", _ergebnis),
+        ],
     )
     return
 
@@ -487,8 +521,12 @@ def _(loesung):
         2,
         "Reisezeiten vergleichen",
         "Jede Klasse rechnet die Dauer auf ihre eigene Art. `reisezeiten` ruft bei jedem Objekt einfach `dauer(km)` auf. `Fussweg` passt, obwohl es nicht erbt.",
-        "class Fahrrad(Verkehrsmittel):\n    def dauer(self, km):\n        return 4 * km\n\nclass Bus(Verkehrsmittel):\n    def dauer(self, km):\n        return 5 + 2 * km",
-        [weg.dauer(3) for weg in _wege],
+        'class Verkehrsmittel:\n    def dauer(self, km):\n        return None\n\nclass Fahrrad(Verkehrsmittel):\n    def dauer(self, km):\n        return 4 * km\n\nclass Bus(Verkehrsmittel):\n    def dauer(self, km):\n        return 5 + 2 * km\n\nclass Fussweg:\n    def dauer(self, km):\n        return 12 * km',
+        aufrufe=[
+            ("def reisezeiten(wege, km):\n    return [weg.dauer(km)\n            for weg in wege]\n",),
+            ("wege = [Fahrrad(), Bus(),\n        Fussweg()]",),
+            ("reisezeiten(wege, 3)", [weg.dauer(3) for weg in _wege]),
+        ],
     )
     return
 
@@ -514,8 +552,12 @@ def _(beispiel):
     beispiel(
         "Komposition · ein Kurs hat eine Kursleitung",
         "`Kurs` speichert ein `Dozent`-Objekt. Die Methode `kursleitung` delegiert die Beschreibung an diese Komponente.",
-        'kurs = Kurs("Python", Dozent("Sam"))\nkurs.kursleitung()',
-        _kurs.kursleitung(),
+        'class Dozent:\n    def __init__(self, name):\n        self.name = name\n\n    def beschreibung(self):\n        return f"Kursleitung: {self.name}"\n\nclass Kurs:\n    def __init__(self, titel, dozent):\n        self.titel = titel\n        self.dozent = dozent\n\n    def kursleitung(self):\n        return self.dozent.beschreibung()',
+        aufrufe=[
+            ('dozent = Dozent("Sam")',),
+            ('kurs = Kurs("Python", dozent)',),
+            ("kurs.kursleitung()", _kurs.kursleitung()),
+        ],
     )
     return
 
@@ -563,7 +605,7 @@ def _(beispiel):
         "Ein Standardbibliotheks-Modul importieren",
         "Mit `import math` wird die Funktion über ihren Modulnamen verwendet. Das macht ihre Herkunft sichtbar.",
         "import math\nmath.sqrt(81), math.pi",
-        (math.sqrt(81), round(math.pi, 3)),
+        (math.sqrt(81), math.pi),
     )
     return
 
@@ -622,7 +664,7 @@ def _(beispiel):
     beispiel(
         "Eine Klasse aus dem Package importieren",
         "Neben Funktionen kann ein Package auch Klassen bereitstellen. `Matrix` bündelt die Daten und die passenden Methoden zum Addieren und Subtrahieren.",
-        "from simple_math_package import Matrix\nlinks.add(rechts).data",
+        "from simple_math_package import Matrix\n\nlinks = Matrix([[1, 2], [3, 4]])\nrechts = Matrix([[2, 1], [0, 3]])\nlinks.add(rechts).data",
         links.add(rechts).data,
     )
     return
@@ -646,8 +688,13 @@ def _(beispiel):
     beispiel(
         "Ein Package zusammenspielen lassen",
         "Die Kursverwaltung verteilt Klassen auf Module. Hier werden Kurs und Student verbunden und beide Anmeldungen über die Verwaltung verarbeitet.",
-        'from kursverwaltung import Kurs, Kursverwaltung, Student\n...\nverwaltung.student_einschreiben(mara, kurs.titel)',
-        (_angemeldet, _kurs.teilnehmende_namen()),
+        'from kursverwaltung import Kurs, Kursverwaltung, Student\n\nkurs = Kurs("Python für Einsteiger", max_teilnehmende=2)\nverwaltung = Kursverwaltung()\nverwaltung.kurs_hinzufuegen(kurs)\n\nmara = Student("Mara", student_id=1)\ntimo = Student("Timo", student_id=2)',
+        aufrufe=[
+            ("verwaltung.student_einschreiben(mara, kurs.titel)", _angemeldet[0]),
+            ("verwaltung.student_einschreiben(timo, kurs.titel)", _angemeldet[1]),
+            ("kurs.teilnehmende_namen()", _kurs.teilnehmende_namen()),
+        ],
+        untereinander=True,
     )
     return
 

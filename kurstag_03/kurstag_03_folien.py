@@ -29,17 +29,48 @@ def _():
 def _(mo):
     import pprint as _pprint
 
-    def beispiel(titel, erklaerung, code, ergebnis):
-        ausgabe = _pprint.pformat(
-            ergebnis, width=88, compact=True, sort_dicts=False
+    def folientext(erklaerung, code, ergebnis, aufrufe, untereinander=False):
+        """Mit aufrufe stehen neben (oder unter) dem Code die Aufrufe mit Ergebnissen."""
+        if aufrufe is None:
+            ausgabe = _pprint.pformat(
+                ergebnis, width=88, compact=True, sort_dicts=False
+            )
+            return mo.md(
+                f"{erklaerung}\n\n"
+                f"**Python-Code**\n\n```python\n{code}\n```\n\n"
+                f"**Ergebnis**\n\n```text\n{ausgabe}\n```"
+            )
+        grenze = 24 if untereinander else 8
+        breite = max(
+            (len(a) for a, *wert in aufrufe if wert and len(repr(wert[0])) <= grenze),
+            default=0,
         )
-        return mo.md(
-            f"## {titel}\n\n"
-            f"{erklaerung}\n\n"
-            f"**Python-Code**\n\n"
-            f"```python\n{code}\n```\n\n"
-            f"**Ergebnis**\n\n"
-            f"```text\n{ausgabe}\n```"
+        zeilen = []
+        for aufruf, *wert in aufrufe:
+            if not wert:
+                zeilen.append(aufruf)
+            elif len(repr(wert[0])) > grenze:
+                zeilen += [aufruf, f"# {wert[0]!r}"]
+            else:
+                zeilen.append(f"{aufruf:<{breite}}  # {wert[0]!r}")
+        aufruftext = "\n".join(zeilen)
+        spalten = "1fr" if untereinander else "auto auto"
+        links = mo.md(f"**Python-Code**\n\n```python\n{code}\n```")
+        rechts = mo.md(f"**Aufrufe und Ergebnisse**\n\n```python\n{aufruftext}\n```")
+        return mo.Html(
+            f"{mo.md(erklaerung).text}"
+            "<style>.vhs-aufrufe .codehilite, .vhs-aufrufe .codehilite pre "
+            "{ font-size: 1.12rem; }</style>"
+            '<div class="vhs-aufrufe" style="display:grid;'
+            f'grid-template-columns:{spalten};gap:1.2rem;align-items:start">'
+            f"<div>{links.text}</div><div>{rechts.text}</div></div>"
+        )
+
+    def beispiel(
+        titel, erklaerung, code, ergebnis=None, aufrufe=None, untereinander=False
+    ):
+        return folientext(
+            f"## {titel}\n\n{erklaerung}", code, ergebnis, aufrufe, untereinander
         )
 
     def uebung_kopf(nummer, titel, art="uebung", gesamt=2):
@@ -60,19 +91,12 @@ def _(mo):
             f'line-height:1.2">{titel}</div></div>'
         )
 
-    def loesung(nummer, titel, erklaerung, code, ergebnis):
-        ausgabe = _pprint.pformat(
-            ergebnis, width=88, compact=True, sort_dicts=False
-        )
+    def loesung(
+        nummer, titel, erklaerung, code, ergebnis=None, aufrufe=None, untereinander=False
+    ):
         return mo.vstack([
             uebung_kopf(nummer, titel, "loesung"),
-            mo.md(
-                f"{erklaerung}\n\n"
-                f"**Python-Code**\n\n"
-                f"```python\n{code}\n```\n\n"
-                f"**Ergebnis**\n\n"
-                f"```text\n{ausgabe}\n```"
-            ),
+            folientext(erklaerung, code, ergebnis, aufrufe, untereinander),
         ])
 
     return beispiel, loesung, uebung_kopf
@@ -199,8 +223,12 @@ def _(beispiel):
     beispiel(
         "Eine Funktion aufrufen",
         "Der Parameter `name` erhält beim Aufruf den übergebenen Wert.",
-        'def begruesse(name):\n    return f"Hallo, {name}!"\n\nbegruesse("Mara")',
-        (_begruesse("Mara"), _begruesse("Timo")),
+        'def begruesse(name):\n    return f"Hallo, {name}!"',
+        aufrufe=[
+            ('begruesse("Mara")', _begruesse("Mara")),
+            ('begruesse("Timo")', _begruesse("Timo")),
+        ],
+        untereinander=True,
     )
     return
 
@@ -300,7 +328,7 @@ def _(beispiel):
     beispiel(
         "Mehrere Werte zurückgeben",
         "Mehrere Rückgabewerte werden zu einem Tupel zusammengefasst und können beim Aufruf entpackt werden.",
-        "kleinster, groesster = min_max([7, 2, 9, 4])",
+        "def min_max(werte):\n    return min(werte), max(werte)\n\nkleinster, groesster = min_max([7, 2, 9, 4])\nkleinster, groesster",
         min_max([7, 2, 9, 4]),
     )
     return
@@ -378,7 +406,7 @@ def _(beispiel):
     beispiel(
         "Innere Funktionen · Zusatzteil",
         "Eine innere Funktion ist nur innerhalb der äußeren Funktion verfügbar. Sie passt für einen Hilfsschritt, der dort gebraucht wird.",
-        "def mittelwert(werte):\n    def total(zahlen):\n        return sum(zahlen)\n    return total(werte) / len(werte)",
+        "def mittelwert(werte):\n    def total(zahlen):\n        return sum(zahlen)\n    return total(werte) / len(werte)\n\nmittelwert([2, 4, 6])",
         mittelwert_mit_hilfsfunktion([2, 4, 6]),
     )
     return
@@ -404,7 +432,7 @@ def _(beispiel):
     beispiel(
         "Verhalten übergeben",
         "Die Funktion `transformiere` bestimmt nicht selbst, wie ein Text verändert wird. Diese Aufgabe übernimmt das Argument `funktion`.",
-        'transformiere(["anna", "ben"], str.title)',
+        'def transformiere(texte, funktion):\n    return [funktion(text) for text in texte]\n\ntransformiere(["anna", "ben"], str.title)',
         transformiere(["anna", "ben"], str.title),
     )
     return
@@ -511,7 +539,7 @@ def _(beispiel):
     beispiel(
         "Filtern und umwandeln",
         "Zuerst wählt `filter` Namen mit `a` aus. Danach schreibt `map` sie einheitlich.",
-        'list(map(str.title, filter(lambda name: "a" in name, namen)))',
+        'namen = ["frank", "egon", "karl"]\nlist(map(str.title, filter(lambda name: "a" in name, namen)))',
         namen_mit_a,
     )
     return
@@ -524,7 +552,7 @@ def _(beispiel):
     beispiel(
         "Dieselbe Auswahl als Listen-Abstraktion",
         "Eine Listen-Abstraktion drückt Umwandeln und Filtern kompakt aus. Wähle die Form, die für die Aufgabe am besten lesbar ist.",
-        "[punkt for punkt in punkte if punkt >= 10]",
+        "punkte = [12, 5, 18, 9, 20]\n[punkt for punkt in punkte if punkt >= 10]",
         _bestanden,
     )
     return
@@ -555,8 +583,9 @@ def _(loesung):
         2,
         "Warme Tage umrechnen",
         "`filter` behält die Tage, für die das Prädikat `True` liefert. `map` wendet die Umrechnung auf jeden übrig gebliebenen Wert an.",
-        "warm = list(filter(lambda c: c >= 20, temperaturen))\nfahrenheit = list(map(lambda c: c * 9 / 5 + 32, warm))",
-        (_warm, _fahrenheit),
+        "temperaturen = [18, 25, 12, 30, 20]\nwarm = list(filter(lambda c: c >= 20, temperaturen))\nfahrenheit = list(map(lambda c: c * 9 / 5 + 32, warm))",
+        aufrufe=[("warm", _warm), ("fahrenheit", _fahrenheit)],
+        untereinander=True,
     )
     return
 

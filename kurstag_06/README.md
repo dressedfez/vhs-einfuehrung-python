@@ -43,6 +43,10 @@ uvx marimo edit --sandbox kurstag_06_teilnehmende.py
 
 Die Codezellen mit **Shift+Enter** ausführen. Die Rückmeldungen prüfen Ergebnisse und geben Hinweise, ohne einen bestimmten Lösungsweg vorzuschreiben. Die Folien kündigen jede Übung mit einer eigenen Folie „Jetzt Übung …“ an; die Musterlösung folgt direkt danach.
 
+## Folien als PowerPoint und Keynote
+
+Im Ordner [Folien](Folien) liegen die Inhalte der marimo-Folien als [Kurstag_06.pptx](Folien/Kurstag_06.pptx), [Kurstag_06.key](Folien/Kurstag_06.key) und [Kurstag_06.pdf](Folien/Kurstag_06.pdf) im Stil der Kurstag-1-Präsentation. Die Übungen sind mit „Jetzt Übung 1 von 4 · im Arbeitsheft“ (orange) markiert, die Musterlösungen folgen direkt danach (grün). Die Sprechernotizen nennen den passenden Abschnitt im Arbeitsheft.
+
 ## Frühere Fassung
 
 Die Dateien `kurstag_06.py`, `Kurstag_06.key` und `Kurstag_06.pdf` stammen aus der früheren Kursfassung. Maschinelles Lernen behandelt jetzt [Kurstag 8](../kurstag_08/README.md).
