@@ -1,37 +1,48 @@
 # Kurstag 6 · Pandas II: Daten bereinigen und auswerten
 
-Für diesen Termin gibt es eigene Folien und ein Teilnehmer-Arbeitsheft:
+[![Folien in marimo öffnen](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/dressedfez/vhs-einfuehrung-python/blob/main/kurstag_06/kurstag_06_folien.py)
 
-| Datei | Einsatz |
-| --- | --- |
-| [Folien](kurstag_06_folien.py) | Gemeinsamer Unterricht mit Beispielen, Berechnungen und Pivot-Tabellen |
-| [Arbeitsheft](kurstag_06_teilnehmende.py) | Ausführbare Beispiele und Basisübungen zu Spalten, Gruppierungen und Pivot-Tabellen |
-| [Übung zu fehlenden Werten](datenbereinigung_uebung.md) | Kleine Tabelle zum Untersuchen, Bereinigen und begründeten Umgang mit fehlenden Angaben |
+| Datei | Für wen? | Gestaltung |
+| --- | --- | --- |
+| [kurstag_06_folien.py](kurstag_06_folien.py) | Dozent / gemeinsamer Unterricht | Präsentation mit Folien, Beispielen und Lösungsvorschlägen |
+| [kurstag_06_teilnehmende.py](kurstag_06_teilnehmende.py) | Teilnehmende / Nacharbeiten | Arbeitsheft mit Erklärungen, ausführbaren Beispielen, vier markierten Übungen und automatischer Rückmeldung |
 
-Die Beispieldaten liegen lokal unter `online_shop_verkaufsdaten.xlsx`.
+Die Beispieldaten liegen in `online_shop_verkaufsdaten.xlsx` im selben Ordner.
 
-## Inhalte
+## Ablauf
 
-Fehlende Werte erkennen und bewusst behandeln, neue Spalten mit Berechnungen
-anlegen, Kennzahlen aggregieren, mit `groupby` vergleichen sowie `pivot` und
-`pivot_table` unterscheiden. Die Übung zu fehlenden Werten ergänzt das
-Arbeitsheft um eine nachvollziehbare Bereinigungsaufgabe.
-Diagramme aus `public/` zeigen neue Spalten, Aggregationen, Häufigkeiten und
-Pivot-Tabellen.
+Fehlende Werte, neue Spalten, Aggregationen, `groupby`, Häufigkeiten, `pivot` und `pivot_table`.
 
-## Starten
+Übung 1 (Lückenhafte Fahrtdaten), Übung 2 (Wie schnell waren die Räder?), Übung 3 (Räder und Stationen vergleichen) und Übung 4 (Kilometer auf einen Blick) folgen jeweils direkt auf ihr Thema. Alle vier spielen bei einer ausgedachten Fahrradvermietung.
 
-Im Ordner `kurstag_06`:
+Grundlagen wie `loc` und Filter stehen in [Kurstag 5](../kurstag_05/README.md); hier gibt es dazu nur eine kurze Erinnerungsfolie.
+
+## Folien starten
+
+Alle Befehle im Ordner `kurstag_06` ausführen. Voraussetzung ist eine installierte Version von [uv](https://docs.astral.sh/uv/). `--sandbox` installiert Pandas und openpyxl automatisch mit.
+
+Präsentation starten:
 
 ```sh
-uv run --script kurstag_06_folien.py
-uvx marimo edit kurstag_06_teilnehmende.py
+uvx marimo run --sandbox kurstag_06_folien.py
 ```
 
-Die Datei `layouts/kurstag_06_folien.slides.json` aktiviert die Folienansicht.
-Mit den Pfeiltasten blättern; **C** blendet den Code der aktuellen Folie ein.
+Für Live-Coding und die Folienansicht:
 
-Die Dateien `kurstag_06.py`, `Kurstag_06.key` und `Kurstag_06.pdf` stammen aus
-der früheren Kursfassung. Maschinelles Lernen wird im überarbeiteten
-Acht-Termine-Kurs an Tag 8 behandelt; die aktuellen Unterlagen stehen in
-[Kurstag 8](../kurstag_08/README.md).
+```sh
+uvx marimo edit --sandbox kurstag_06_folien.py
+```
+
+Die Datei `layouts/kurstag_06_folien.slides.json` aktiviert das Folienlayout. Mit den Pfeiltasten blättern; **C** blendet den Code der aktuellen Zelle ein.
+
+## Arbeitsheft für Teilnehmende
+
+```sh
+uvx marimo edit --sandbox kurstag_06_teilnehmende.py
+```
+
+Die Codezellen mit **Shift+Enter** ausführen. Die Rückmeldungen prüfen Ergebnisse und geben Hinweise, ohne einen bestimmten Lösungsweg vorzuschreiben. Die Folien kündigen jede Übung mit einer eigenen Folie „Jetzt Übung …“ an; die Musterlösung folgt direkt danach.
+
+## Frühere Fassung
+
+Die Dateien `kurstag_06.py`, `Kurstag_06.key` und `Kurstag_06.pdf` stammen aus der früheren Kursfassung. Maschinelles Lernen behandelt jetzt [Kurstag 8](../kurstag_08/README.md).

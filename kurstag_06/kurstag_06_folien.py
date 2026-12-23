@@ -20,46 +20,84 @@ app = marimo.App(
 )
 
 
-
-
 @app.cell(hide_code=True)
 def _():
     import marimo as mo
-
     return (mo,)
-
-
-
-
-
-
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    import pandas as pd
     import pprint as _pprint
 
-    def beispiel(titel, erklaerung, code, ergebnis):
-        ausgabe = _pprint.pformat(
+    import pandas as pd
+
+    def _ausgabe(ergebnis):
+        """DataFrames als Tabelle, alles andere als Text anzeigen."""
+        if isinstance(ergebnis, pd.DataFrame):
+            tabelle = ergebnis.to_html(border=0)
+            return mo.Html(
+                "<style>.vhs-tabelle table{border-collapse:collapse;font-size:.95rem}"
+                ".vhs-tabelle th,.vhs-tabelle td{padding:.25rem .8rem;text-align:right;"
+                "border-bottom:1px solid #d7e3ef}.vhs-tabelle th{color:#082f5b;background:#f0f5fb}"
+                f"</style><div class='vhs-tabelle'>{tabelle}</div>"
+            )
+        text = ergebnis if isinstance(ergebnis, str) else _pprint.pformat(
             ergebnis, width=88, compact=True, sort_dicts=False
         )
-        return mo.md(
-            f"## {titel}\n\n"
-            f"{erklaerung}\n\n"
-            f"**Python-Code**\n\n"
-            f"```python\n{code}\n```\n\n"
-            f"**Ergebnis**\n\n"
-            f"```text\n{ausgabe}\n```"
+        return mo.md(f"```text\n{text}\n```")
+
+    def _code_und_ergebnis(erklaerung, code, ergebnis):
+        return [
+            mo.md(
+                f"{erklaerung}\n\n**Python-Code**\n\n"
+                f"```python\n{code}\n```\n\n**Ergebnis**"
+            ),
+            _ausgabe(ergebnis),
+        ]
+
+    def beispiel(titel, erklaerung, code, ergebnis, nebeneinander=False):
+        """Mit nebeneinander=True steht das Ergebnis rechts, für lange Ausgaben."""
+        if nebeneinander:
+            return mo.vstack([
+                mo.md(f"## {titel}\n\n{erklaerung}"),
+                mo.hstack(
+                    [
+                        mo.md(f"**Python-Code**\n\n```python\n{code}\n```"),
+                        mo.vstack([mo.md("**Ergebnis**"), _ausgabe(ergebnis)]),
+                    ],
+                    widths="equal",
+                    gap=2,
+                ),
+            ])
+        return mo.vstack(
+            [mo.md(f"## {titel}"), *_code_und_ergebnis(erklaerung, code, ergebnis)]
         )
 
-    return beispiel, pd
+    def uebung_kopf(nummer, titel, art="uebung", gesamt=4):
+        """Farbiger Kopf mit Linien, damit Übungen und Lösungen sofort auffallen."""
+        farbe, hintergrund = ("#237a3b", "#eef8f0") if art == "loesung" else ("#ed6a32", "#fff4ec")
+        marke = {
+            "uebung": f"Übung {nummer} von {gesamt}",
+            "jetzt": f"Jetzt Übung {nummer} von {gesamt} · im Arbeitsheft",
+            "loesung": f"Lösung · Übung {nummer}",
+        }[art]
+        return mo.Html(
+            f'<div style="border-top:6px solid {farbe};border-bottom:2px solid {farbe};'
+            f'background:{hintergrund};padding:.9rem 1.2rem;margin:0 0 .8rem;text-align:left">'
+            f'<span style="display:inline-block;background:{farbe};color:#fff;font-weight:800;'
+            f'font-size:1.05rem;letter-spacing:.12em;text-transform:uppercase;padding:.15rem .6rem;'
+            f'border-radius:4px">{marke}</span>'
+            f'<div style="margin:.35rem 0 0;color:#082f5b;font-size:2.3rem;font-weight:700;'
+            f'line-height:1.2">{titel}</div></div>'
+        )
 
-
-
-
-
-
+    def loesung(nummer, titel, erklaerung, code, ergebnis):
+        return mo.vstack([
+            uebung_kopf(nummer, titel, "loesung"),
+            *_code_und_ergebnis(erklaerung, code, ergebnis),
+        ])
+    return beispiel, loesung, pd, uebung_kopf
 
 
 @app.cell(hide_code=True)
@@ -107,301 +145,304 @@ def _(mo):
     return
 
 
-
-
-
-
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
     ## Unser Weg heute
 
-    Fehlende Werte bewusst behandeln, neue Spalten berechnen und Umsätze nach Gruppen vergleichen. Zum Schluss stellen wir Ergebnisse in einer Pivot-Tabelle gegenüber.
+    Fehlende Werte erkennen und bewusst behandeln, neue Spalten berechnen und Gruppen vergleichen. Zum Schluss stellen wir Ergebnisse in einer Pivot-Tabelle gegenüber.
 
-    **Leitfrage:** Wie unterscheiden sich Umsatz und Bestellzahlen nach Produkt, Kategorie und Region?
+    **Leitfrage:** Wie unterscheidet sich der Umsatz nach Kategorie und Region?
+
+    **Nächstes Mal in Kurstag 7:** Ergebnisse als Diagramme zeigen.
     """)
     return
-
-
-
-
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.vstack([
-        mo.md("""
-    ## Von der Tabelle zur Erkenntnis
-
-    Eine Datenanalyse beginnt mit einer konkreten Frage. Dann prüfen wir, welche Daten und Spalten dafür passen, filtern die benötigten Zeilen und fassen die Ergebnisse zusammen.
-
-    **Beispiel:** In welcher Region wurde welcher Umsatz erzielt?
-
-    Wir arbeiten heute mit einem kleinen Ausschnitt aus einer Online-Shop-Tabelle. Die Methoden lassen sich später auf größere Datensätze übertragen.
-            """),
-        mo.center(mo.image(src="public/datenanalyse-ablauf.svg", alt="Ablauf einer Datenanalyse von der Datensammlung bis zur Kommunikation", width=560)),
-        mo.md("*Der Ablauf erinnert daran, dass Bereinigen, Auswerten und Kommunizieren zusammengehören.*"),
-    ], gap=1)
-    return
-
-
-
-
-
-
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.center(
-        mo.image(
-            "public/01_table_dataframe.svg",
-            alt="Ein DataFrame mit Zeilen, Spalten und Index",
-            width=480,
-        )
-    )
-    return
-
-
-
-
-
-
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.vstack([
-        mo.md("""
-    ## Zwei wichtige Datenstrukturen
-
-    - **Series:** eine einzelne Spalte mit Index und Werten.
-    - **DataFrame:** eine Tabelle aus mehreren benannten Series.
-
-    Den Index verwendet Pandas, um Zeilen zu finden. Spaltennamen beschreiben, welche Information in jeder Spalte steht.
-            """),
-        mo.center(mo.image(src="public/01_table_series.svg", alt="Schematische Darstellung einer Pandas-Series als einzelne beschriftete Spalte", width=180)),
-        mo.md("*Eine Series bildet die einzelne Spalte; der DataFrame auf der vorherigen Folie verbindet mehrere Spalten zu einer Tabelle.*"),
-    ], gap=1)
-    return
-
-
-
-
-
-
-
-
-@app.cell
-def _(beispiel, pd):
-    _besuche = pd.Series(
-        [12, 18, 15], index=["Montag", "Dienstag", "Mittwoch"], name="Besuche"
-    )
-    beispiel(
-        "Eine Series erstellen",
-        "Werte, Index und Name machen aus einer Liste eine beschriftete Spalte.",
-        'pd.Series([12, 18, 15], index=["Montag", "Dienstag", "Mittwoch"], name="Besuche")',
-        _besuche,
-    )
-    return
-
-
-
-
-
-
-
-
-@app.cell
-def _(beispiel, pd):
-    _kurse = pd.DataFrame(
-        {
-            "Kurs": ["Python", "Excel", "Daten"],
-            "Teilnehmende": [12, 16, 9],
-            "Gebühr": [48.0, 36.0, 52.0],
-        }
-    )
-    beispiel(
-        "Ein DataFrame aus einem Dictionary",
-        "Jeder Schlüssel wird zu einem Spaltennamen. Die Listen liefern die Werte jeder Spalte.",
-        'pd.DataFrame({"Kurs": ["Python", "Excel"], "Teilnehmende": [12, 16]})',
-        _kurse,
-    )
-    return
-
-
-
-
-
-
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Erst die Daten prüfen
+    ## Gemeinsam am Rechner
 
-    Bei einer neuen Tabelle schauen wir zuerst auf die Form und einige Zeilen. Danach prüfen wir die Spalten und Datentypen. So fällt auf, wenn Werte fehlen oder als falscher Typ eingelesen wurden.
+    - Zu zweit: Eine Person tippt, die andere erklärt und prüft.
+    - Nach jeder Übung die Rollen wechseln.
+    - Erst überlegen, welche Zeilen und Spalten übrig bleiben, dann ausführen und vergleichen.
+    - Bei einem Fehler die erste rote Zelle lesen und dort beginnen.
 
-    - `head()` zeigt die ersten Zeilen.
-    - `tail()` zeigt die letzten Zeilen.
-    - `info()` nennt Spalten, Datentypen und fehlende Werte.
-    - `describe()` fasst numerische Spalten zusammen.
+    **Schon Erfahrung?** Bearbeite den Zusatzteil im Arbeitsheft.
     """)
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Das Notebook öffnen
+
+    Im Terminal im Ordner `kurstag_06`:
+
+    ```sh
+    uvx marimo run --sandbox kurstag_06_folien.py
+    ```
+
+    Für Live-Coding und die Folienansicht:
+
+    ```sh
+    uvx marimo edit --sandbox kurstag_06_folien.py
+    ```
+
+    `--sandbox` installiert Pandas automatisch mit. Mit den Pfeiltasten blättern. **C** öffnet den Code der aktuellen Zelle; **Shift+Enter** führt sie aus.
+    """)
+    return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Kurz zurück zu Kurstag 5
 
+    ```python
+    verkauf.head()                                         # Tabelle ansehen
+    verkauf[["Produkt", "Umsatz"]]                         # Spalten auswählen
+    verkauf.loc[verkauf["Region"] == "Dresden"]            # Zeilen filtern
+    verkauf.loc[verkauf["Umsatz"] > 500, ["Produkt"]]      # beides zusammen
+    ```
 
+    Heute verändern wir Tabellen und fassen sie zusammen.
+    """)
+    return
 
 
 @app.cell
 def _(beispiel, pd):
-    verkauf = pd.read_excel(
-        "online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten"
-    )
+    verkauf = pd.read_excel("online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten")
     beispiel(
-        "Die Beispieldaten ansehen",
-        "Wir lesen die lokale Excel-Datei ein und sehen zunächst nur fünf Zeilen.",
-        'verkauf = pd.read_excel("online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten")\nverkauf.head()',
-        verkauf.head(),
+        "Fehlt etwas in den Verkaufsdaten?",
+        "Nein: In keiner Spalte fehlt ein Wert. In der Praxis ist das selten, deshalb üben wir zuerst mit einer kleinen lückenhaften Tabelle.",
+        'verkauf = pd.read_excel(\n    "online_shop_verkaufsdaten.xlsx",\n    sheet_name="Verkaufsdaten",\n)\nverkauf.isna().sum()',
+        verkauf.isna().sum(),
+        nebeneinander=True,
     )
     return (verkauf,)
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Fehlende Werte
 
+    Pandas zeigt fehlende Werte als `NaN` oder `None`. Ein fehlender Wert heißt **unbekannt**, nicht null.
 
+    - `isna().sum()` zählt fehlende Werte je Spalte.
+    - `dropna(subset=["Menge"])` entfernt Zeilen, in denen die Menge fehlt.
+    - `fillna("Unbekannt")` setzt einen Ersatzwert ein.
 
-
+    Welche Behandlung passt, hängt von der Frage ab. Alle drei lassen die ursprüngliche Tabelle unverändert.
+    """)
+    return
 
 
 @app.cell
-def _(beispiel, verkauf):
-    _pruefung = {
-        "Form (Zeilen, Spalten)": verkauf.shape,
-        "Spalten": list(verkauf.columns),
-        "Erste Zeilen": verkauf.head(3),
-        "Statistik für Preis und Menge": verkauf[["Preis", "Menge"]]
-        .describe()
-        .round(2),
-    }
+def _(beispiel, pd):
+    bestellungen = pd.DataFrame({
+        "Region": ["Dresden", "Leipzig", None, "Dresden", "Leipzig"],
+        "Produkt": ["Buch", "Stift", "Buch", "Stift", "Buch"],
+        "Menge": [2, 3, 1, None, 2],
+        "Preis": [12.0, 2.5, 12.0, 2.5, 12.0],
+    })
     beispiel(
-        "Form, Spalten und Kennzahlen",
-        "`shape` zählt Zeilen und Spalten. `describe()` zeigt zum Beispiel Mittelwert und Spannweite.",
-        'verkauf.shape\nverkauf.columns\nverkauf[["Preis", "Menge"]].describe()',
-        _pruefung,
+        "Fehlende Werte finden",
+        "In dieser kleinen Tabelle fehlen eine Region und eine Menge.",
+        "bestellungen.isna().sum()",
+        bestellungen.isna().sum(),
+    )
+    return (bestellungen,)
+
+
+@app.cell
+def _(beispiel, bestellungen):
+    beispiel(
+        "Zeilen mit fehlender Menge entfernen",
+        "Ohne Menge lässt sich kein Umsatz berechnen. Die Bestellung ohne Region bleibt erhalten, denn ihre Menge ist bekannt.",
+        'bestellungen.dropna(subset=["Menge"])',
+        bestellungen.dropna(subset=["Menge"]),
     )
     return
 
 
+@app.cell
+def _(beispiel, bestellungen):
+    beispiel(
+        "Eine fehlende Region kennzeichnen",
+        "`assign` gibt eine Kopie mit der geänderten Spalte zurück. `bestellungen` selbst bleibt unverändert.",
+        'bestellungen.assign(Region=bestellungen["Region"].fillna("Unbekannt"))',
+        bestellungen.assign(Region=bestellungen["Region"].fillna("Unbekannt")),
+    )
+    return
 
 
+@app.cell
+def _(beispiel, bestellungen):
+    beispiel(
+        "Warum nicht einfach 0 einsetzen?",
+        "`mean()` lässt fehlende Werte aus. Mit 0 behaupten wir, es sei nichts bestellt worden, und der Mittelwert sinkt.",
+        'bestellungen["Menge"].mean()\nbestellungen["Menge"].fillna(0).mean()',
+        {
+            "Mittelwert ohne die Lücke": float(bestellungen["Menge"].mean()),
+            "Mittelwert mit 0": float(bestellungen["Menge"].fillna(0).mean()),
+        },
+    )
+    return
 
 
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(1, "Lückenhafte Fahrtdaten", "jetzt"),
+        mo.md("""
+    Eine Fahrradvermietung hat sechs Fahrten in `fahrten_roh` gespeichert. Einige Angaben fehlen.
+
+    - `fehlende_anzahl`: Anzahl der fehlenden Werte je Spalte
+    - `mit_minuten`: nur Fahrten mit bekannter Dauer. Erwartet: 4 Zeilen
+    - `mit_station`: alle Fahrten, fehlende Station als `"Unbekannt"`
+
+    **Jetzt im Arbeitsheft:** Abschnitt „Übung 1“ bearbeiten, ca. 10 Minuten. Die Rückmeldung unter der Zelle zeigt, ob es stimmt.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _(loesung, pd):
+    fahrten_roh = pd.DataFrame({
+        "Station": ["Altmarkt", "Neustadt", None, "Altmarkt", "Bahnhof", "Neustadt"],
+        "Radtyp": ["Stadtrad", "E-Bike", "Stadtrad", "E-Bike", "Stadtrad", "Stadtrad"],
+        "Kilometer": [3.0, 8.0, 2.0, 6.0, 4.0, 5.0],
+        "Minuten": [15, 24, 10, None, 20, None],
+    })
+    _mit_minuten = fahrten_roh.dropna(subset=["Minuten"])
+    loesung(
+        1,
+        "Lückenhafte Fahrtdaten",
+        "`dropna` ohne `subset` würde auch die Fahrt ohne Station entfernen.",
+        'fehlende_anzahl = fahrten_roh.isna().sum()\nmit_minuten = fahrten_roh.dropna(subset=["Minuten"])\nmit_station = fahrten_roh.assign(Station=fahrten_roh["Station"].fillna("Unbekannt"))',
+        {
+            "fehlende_anzahl": fahrten_roh.isna().sum().to_dict(),
+            "Zeilen in mit_minuten": len(_mit_minuten),
+        },
+    )
+    return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.vstack([
         mo.md("""
-    ## Fehlende Werte und neue Spalten
+    ## Neue Spalten berechnen
 
-    Prüfe mit `isna().sum()`, welche Werte fehlen. Ein fehlender Wert bedeutet „unbekannt“, nicht automatisch null. Entferne oder ergänze Werte erst, wenn die Fragestellung das begründet.
-
-    - `df.dropna(subset=["Menge"])` entfernt Zeilen ohne Menge.
-    - `df["Region"].fillna("Unbekannt")` kennzeichnet unbekannte Regionen.
-
-    Eine neue Spalte entsteht durch eine Zuweisung mit eckigen Klammern. Rechts steht ein Ausdruck, der für alle Zeilen berechnet wird.
+    Links steht der neue Spaltenname, rechts der Ausdruck. Pandas rechnet ihn für alle Zeilen aus, ohne `for`-Schleife.
 
     ```python
-    df["Umsatz_neu"] = df["Preis"] * df["Menge"]
+    kopie = verkauf.copy()
+    kopie["Netto"] = kopie["Umsatz"] / 1.19
     ```
 
-    Pandas führt die Multiplikation für jedes Wertepaar aus. Eine `for`-Schleife ist dafür nicht nötig.
-            """),
-        mo.center(mo.image(src="public/05_newcolumn_1.svg", alt="Grafik zur Berechnung einer neuen DataFrame-Spalte", width=700)),
-        mo.md("*Das Bild ergänzt den Abschnitt zur Berechnung neuer Spalten.*"),
+    Mit `copy()` bleibt die geladene Tabelle unverändert.
+    """),
+        mo.center(mo.image(src="public/05_newcolumn_1.svg", alt="Grafik zur Berechnung einer neuen Spalte aus einer vorhandenen", width=560)),
+        mo.md("*Aus einer vorhandenen Spalte entsteht eine neue.*"),
     ], gap=1)
     return
 
 
-
-
-
-
-
-
 @app.cell
 def _(beispiel, verkauf):
-    _mit_umsatz = verkauf.assign(
-        Umsatz_neu=verkauf["Preis"] * verkauf["Menge"]
-    )
+    _kopie = verkauf.copy()
+    _kopie["Netto"] = (_kopie["Umsatz"] / 1.19).round(2)
     beispiel(
-        "Umsatz aus Preis und Menge berechnen",
-        "`assign` erstellt eine Kopie mit zusätzlicher Spalte. So bleibt die geladene Tabelle unverändert.",
-        'mit_umsatz = verkauf.assign(Umsatz_neu=verkauf["Preis"] * verkauf["Menge"])\nmit_umsatz[["Preis", "Menge", "Umsatz_neu"]].head()',
-        _mit_umsatz[["Preis", "Menge", "Umsatz_neu"]].head(),
+        "Eine Spalte umrechnen",
+        "Angenommen, der Umsatz enthält 19 % Mehrwertsteuer: Dann ergibt Teilen durch 1,19 den Nettobetrag.",
+        'kopie = verkauf.copy()\nkopie["Netto"] = (kopie["Umsatz"] / 1.19).round(2)\nkopie[["Produkt", "Umsatz", "Netto"]].head()',
+        _kopie[["Produkt", "Umsatz", "Netto"]].head(),
     )
     return
 
 
+@app.cell
+def _(beispiel, verkauf):
+    _geprueft = verkauf.assign(Nachgerechnet=(verkauf["Preis"] * verkauf["Menge"]).round(2))
+    beispiel(
+        "Zwei Spalten verrechnen",
+        "`assign` erstellt Kopie und neue Spalte in einem Schritt. Hier prüfen wir den Umsatz: Er weicht höchstens um 2 Cent ab, weil die Preise gerundet sind.",
+        'geprueft = verkauf.assign(Nachgerechnet=(verkauf["Preis"] * verkauf["Menge"]).round(2))\ngeprueft[["Preis", "Menge", "Umsatz", "Nachgerechnet"]].head()',
+        _geprueft[["Preis", "Menge", "Umsatz", "Nachgerechnet"]].head(),
+    )
+    return
 
 
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(2, "Wie schnell waren die Räder?", "jetzt"),
+        mo.md("""
+    Ab jetzt arbeiten wir mit `fahrten`: acht vollständige Fahrten der Fahrradvermietung.
+
+    - `mit_tempo`: Kopie von `fahrten` mit der neuen Spalte `Tempo_kmh`, dem Durchschnittstempo in km/h
+    - Die erste Fahrt mit 3 km in 15 Minuten ergibt `12.0`
+
+    **Jetzt im Arbeitsheft:** Abschnitt „Übung 2“ bearbeiten, ca. 10 Minuten. Die Rückmeldung unter der Zelle zeigt, ob es stimmt.
+    """),
+    ])
+    return
 
 
+@app.cell
+def _(loesung, pd):
+    fahrten = pd.DataFrame({
+        "Station": ["Altmarkt", "Neustadt", "Bahnhof", "Altmarkt", "Bahnhof", "Neustadt", "Altmarkt", "Neustadt"],
+        "Radtyp": ["Stadtrad", "E-Bike", "Stadtrad", "E-Bike", "Stadtrad", "Stadtrad", "Stadtrad", "E-Bike"],
+        "Kilometer": [3.0, 8.0, 2.0, 6.0, 4.0, 5.0, 4.5, 10.0],
+        "Minuten": [15, 24, 10, 18, 20, 30, 18, 25],
+    })
+    _mit_tempo = fahrten.copy()
+    _mit_tempo["Tempo_kmh"] = _mit_tempo["Kilometer"] / _mit_tempo["Minuten"] * 60
+    loesung(
+        2,
+        "Wie schnell waren die Räder?",
+        "Kilometer geteilt durch Minuten ergibt das Tempo pro Minute. Mal 60 wird daraus km/h.",
+        'mit_tempo = fahrten.copy()\nmit_tempo["Tempo_kmh"] = mit_tempo["Kilometer"] / mit_tempo["Minuten"] * 60\nmit_tempo.head(4)',
+        _mit_tempo.head(4),
+    )
+    return (fahrten,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.vstack([
         mo.md("""
-    ## Zusammenfassen: Aggregationen
+    ## Zusammenfassen mit Aggregationen
 
-    Aggregationen reduzieren viele Werte auf Kennzahlen:
+    Eine Aggregation macht aus vielen Werten eine Kennzahl:
 
-    - `sum()` addiert Werte.
-    - `mean()` berechnet den Mittelwert.
-    - `min()` und `max()` finden kleinsten und größten Wert.
+    - `sum()` addiert, `mean()` berechnet den Mittelwert.
+    - `min()` und `max()` finden den kleinsten und größten Wert.
     - `count()` zählt vorhandene Werte.
-
-    `describe()` liefert mehrere Kennzahlen auf einmal. Fehlende Werte werden bei vielen numerischen Aggregationen automatisch ausgelassen.
-            """),
-        mo.center(mo.image(src="public/06_aggregate.svg", alt="Grafik zur Zusammenfassung vieler Werte durch Aggregationen", width=650)),
-        mo.md("*Viele Einzelwerte werden auf eine Kennzahl zusammengefasst.*"),
+    """),
+        mo.center(mo.image(src="public/06_aggregate.svg", alt="Grafik zur Zusammenfassung vieler Werte durch Aggregationen", width=600)),
+        mo.md("*Viele Einzelwerte werden zu einer Kennzahl.*"),
     ], gap=1)
     return
 
 
-
-
-
-
-
-
 @app.cell
 def _(beispiel, verkauf):
-    _summen = (
-        verkauf[["Umsatz", "Menge"]]
-        .agg(["sum", "mean", "min", "max"])
-        .round(2)
-    )
     beispiel(
-        "Kennzahlen auf einer Auswahl",
-        "Mit `agg` wenden wir mehrere Methoden auf zwei numerische Spalten an.",
-        'verkauf[["Umsatz", "Menge"]].agg(["sum", "mean", "min", "max"])',
-        _summen,
+        "Mehrere Kennzahlen mit `agg`",
+        "`agg` wendet mehrere Aggregationen auf die ausgewählten Spalten an.",
+        'verkauf[["Umsatz", "Menge"]].agg(["sum", "mean", "min", "max"]).round(2)',
+        verkauf[["Umsatz", "Menge"]].agg(["sum", "mean", "min", "max"]).round(2),
     )
     return
-
-
-
-
-
-
 
 
 @app.cell(hide_code=True)
@@ -409,67 +450,41 @@ def _(mo):
     mo.md("""
     ## Mit `groupby` vergleichen
 
-    `groupby` teilt die Zeilen nach einem Merkmal in Gruppen. Danach berechnet eine Aggregation Kennzahlen für jede Gruppe.
+    `groupby` arbeitet in drei Schritten:
+
+    1. **Aufteilen:** Zeilen mit gleichem Merkmal bilden eine Gruppe.
+    2. **Berechnen:** Jede Gruppe bekommt ihre eigene Kennzahl.
+    3. **Zusammensetzen:** Die Ergebnisse stehen in einer neuen Tabelle.
 
     ```python
     verkauf.groupby("Kategorie")["Umsatz"].sum()
     ```
-
-    So vergleichen wir beispielsweise den Gesamtumsatz verschiedener Produktkategorien.
     """)
     return
 
 
-
-
-
-
-
-
 @app.cell
 def _(beispiel, verkauf):
-    _umsatz_nach_kategorie = (
-        verkauf.groupby("Kategorie")["Umsatz"]
-        .sum()
-        .sort_values(ascending=False)
-        .round(2)
-    )
     beispiel(
         "Umsatz pro Kategorie",
-        "Jede Kategorie erhält eine eigene Summe. `sort_values` ordnet sie vom größten Umsatz an.",
-        'verkauf.groupby("Kategorie")["Umsatz"].sum().sort_values(ascending=False)',
-        _umsatz_nach_kategorie,
+        "Jede Kategorie erhält eine eigene Summe. `sort_values` ordnet sie, hier mit dem größten Umsatz zuerst.",
+        'summen = verkauf.groupby("Kategorie")["Umsatz"].sum()\nsummen.sort_values(ascending=False).round(2)',
+        verkauf.groupby("Kategorie")["Umsatz"].sum().sort_values(ascending=False).round(2),
+        nebeneinander=True,
     )
     return
-
-
-
-
-
-
 
 
 @app.cell
 def _(beispiel, verkauf):
-    _vergleich = (
-        verkauf.groupby(["Region", "Kategorie"])["Umsatz"]
-        .mean()
-        .round(2)
-        .head(10)
-    )
     beispiel(
         "Nach zwei Merkmalen gruppieren",
-        "Eine Liste in `groupby` bildet Gruppen aus jeder Kombination von Region und Kategorie.",
-        'verkauf.groupby(["Region", "Kategorie"])["Umsatz"].mean()',
-        _vergleich,
+        "Eine Liste in `groupby` bildet eine Gruppe für jede vorhandene Kombination aus Region und Kategorie.",
+        'gruppen = verkauf.groupby(["Region", "Kategorie"])\ngruppen["Umsatz"].mean().round(2).head(8)',
+        verkauf.groupby(["Region", "Kategorie"])["Umsatz"].mean().round(2).head(8),
+        nebeneinander=True,
     )
     return
-
-
-
-
-
-
 
 
 @app.cell(hide_code=True)
@@ -478,96 +493,130 @@ def _(mo):
         mo.md("""
     ## Häufigkeiten zählen
 
-    `value_counts()` zählt, wie oft jeder Wert in einer Spalte vorkommt. Das ist eine schnelle Antwort auf Fragen wie „Wie viele Bestellungen gibt es pro Zahlungsmethode?“.
+    `value_counts()` zählt, wie oft jeder Wert in einer Spalte vorkommt, und sortiert von häufig nach selten.
 
-    Die gleiche Auswertung lässt sich mit `groupby(...).size()` schreiben.
-            """),
-        mo.center(mo.image(src="public/06_valuecounts.svg", alt="Grafik zum Zählen von Häufigkeiten mit value_counts", width=650)),
-        mo.md("*Die Häufigkeiten machen sichtbar, wie oft Werte in einer Spalte vorkommen.*"),
+    `groupby(...).size()` liefert dieselben Anzahlen, sortiert nach dem Gruppennamen.
+    """),
+        mo.center(mo.image(src="public/06_valuecounts.svg", alt="Grafik zum Zählen von Häufigkeiten mit value_counts", width=600)),
+        mo.md("*Jeder Wert wird gezählt.*"),
     ], gap=1)
     return
 
 
-
-
-
-
-
-
 @app.cell
 def _(beispiel, verkauf):
-    _haeufigkeit = verkauf["Zahlungsmethode"].value_counts()
     beispiel(
         "Zahlungsmethoden zählen",
-        "Das Ergebnis wird standardmäßig von häufig nach selten sortiert.",
+        "So oft wurde jede Zahlungsmethode verwendet.",
         'verkauf["Zahlungsmethode"].value_counts()',
-        _haeufigkeit,
+        verkauf["Zahlungsmethode"].value_counts(),
+        nebeneinander=True,
     )
     return
 
 
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(3, "Räder und Stationen vergleichen", "jetzt"),
+        mo.md("""
+    Wieder mit der Tabelle `fahrten`:
+
+    - `km_pro_radtyp`: gefahrene Kilometer je `Radtyp`. Erwartet: E-Bike 24.0, Stadtrad 18.5
+    - `fahrten_pro_station`: Anzahl der Fahrten je `Station`. Erwartet: Altmarkt 3, Neustadt 3, Bahnhof 2
+
+    **Jetzt im Arbeitsheft:** Abschnitt „Übung 3“ bearbeiten, ca. 10 Minuten. Die Rückmeldung unter der Zelle zeigt, ob es stimmt.
+    """),
+    ])
+    return
 
 
-
-
+@app.cell
+def _(fahrten, loesung):
+    loesung(
+        3,
+        "Räder und Stationen vergleichen",
+        "Für die Kilometer addieren wir je Gruppe, für die Fahrten zählen wir Zeilen. Gleichwertig: `fahrten.groupby(\"Station\").size()`.",
+        'km_pro_radtyp = fahrten.groupby("Radtyp")["Kilometer"].sum()\nfahrten_pro_station = fahrten["Station"].value_counts()',
+        {
+            "km_pro_radtyp": fahrten.groupby("Radtyp")["Kilometer"].sum().to_dict(),
+            "fahrten_pro_station": fahrten["Station"].value_counts().to_dict(),
+        },
+    )
+    return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.vstack([
         mo.md("""
-    ## Pivot oder Pivot-Tabelle?
+    ## `pivot` · eine Tabelle umstellen
 
-    - `pivot()` ordnet Daten neu. Jede Kombination aus Zeilen- und Spaltenmerkmal darf nur einmal vorkommen.
-    - `pivot_table()` kann wiederholte Kombinationen mit einer Aggregation zusammenfassen.
+    `pivot` macht aus den Werten einer Spalte neue Spaltenüberschriften. Es rechnet nicht, sondern ordnet nur um.
 
-    Nutze `pivot`, wenn die Kombinationen eindeutig sind. Nutze `pivot_table`, wenn Werte zusammengefasst werden müssen.
-            """),
-        mo.hstack([
-                mo.image(src="public/07_pivot.svg", alt="Grafik zum Umstellen einer Tabelle mit pivot", width=650),
-                mo.image(src="public/07_pivot_table.svg", alt="Grafik zur Zusammenfassung mit pivot_table", width=650),
-        ], widths=[1, 1], gap=1),
-        mo.md("*Die beiden Bilder führen vom Umstellen mit pivot zum Zusammenfassen mit pivot_table.*"),
+    Deshalb darf jede Kombination aus Zeile und Spalte **nur einmal** vorkommen.
+    """),
+        mo.center(mo.image(src="public/07_pivot.svg", alt="Grafik zum Umstellen einer Tabelle mit pivot", width=620)),
+        mo.md("*Aus einer langen wird eine breite Tabelle.*"),
     ], gap=1)
     return
 
 
-
-
-
-
-
-
 @app.cell
 def _(beispiel, pd):
-    _tageswerte = pd.DataFrame(
-        {
-            "Tag": ["Mo", "Mo", "Di", "Di"],
-            "Region": ["Nord", "Süd", "Nord", "Süd"],
-            "Bestellungen": [4, 3, 5, 2],
-        }
-    )
-    _breit = _tageswerte.pivot(
-        index="Tag", columns="Region", values="Bestellungen"
-    )
+    _tage = pd.DataFrame({
+        "Tag": ["Mo", "Mo", "Di", "Di"],
+        "Region": ["Nord", "Süd", "Nord", "Süd"],
+        "Bestellungen": [4, 3, 5, 2],
+    })
     beispiel(
-        "Eine Tabelle ohne Aggregation umstellen",
-        "Die Kombination aus Tag und Region kommt nur einmal vor. `pivot` kann sie deshalb eindeutig anordnen.",
-        'daten.pivot(index="Tag", columns="Region", values="Bestellungen")',
-        _breit,
+        "Umstellen ohne zu rechnen",
+        "Jede Kombination aus Tag und Region kommt genau einmal vor. Pandas sortiert die Tage alphabetisch.",
+        'tage = pd.DataFrame({\n    "Tag": ["Mo", "Mo", "Di", "Di"],\n    "Region": ["Nord", "Süd", "Nord", "Süd"],\n    "Bestellungen": [4, 3, 5, 2],\n})\ntage.pivot(index="Tag", columns="Region", values="Bestellungen")',
+        _tage.pivot(index="Tag", columns="Region", values="Bestellungen"),
     )
     return
 
 
+@app.cell
+def _(beispiel, verkauf):
+    try:
+        verkauf.pivot(index="Region", columns="Kategorie", values="Umsatz")
+        _meldung = "Kein Fehler"
+    except ValueError as _fehler:
+        _meldung = f"ValueError: {_fehler}"
+    beispiel(
+        "Wenn `pivot` nicht reicht",
+        "Aus vielen Regionen gibt es mehrere Bestellungen derselben Kategorie. `pivot` weiß nicht, welchen Umsatz es eintragen soll. Lies wie in Kurstag 4 zuerst die letzte Zeile der Fehlermeldung.",
+        'verkauf.pivot(index="Region", columns="Kategorie", values="Umsatz")',
+        _meldung,
+    )
+    return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.vstack([
+        mo.md("""
+    ## `pivot_table` · umstellen und zusammenfassen
 
+    `pivot_table` fasst mehrere Werte je Kombination zusammen. Drei Fragen helfen:
 
+    - Was steht in den **Zeilen** (`index`) und **Spalten** (`columns`)?
+    - Welche **Werte** (`values`) kommen hinein?
+    - Wie werden sie **zusammengefasst** (`aggfunc`)?
+
+    `fill_value=0` füllt Kombinationen, die nicht vorkommen.
+    """),
+        mo.center(mo.image(src="public/07_pivot_table.svg", alt="Grafik zur Zusammenfassung mit pivot_table", width=600)),
+        mo.md("*Mehrere Werte je Kombination werden zu einem zusammengefasst.*"),
+    ], gap=1)
+    return
 
 
 @app.cell
 def _(beispiel, pd, verkauf):
-    _kreuztabelle = pd.pivot_table(
+    _tabelle = pd.pivot_table(
         verkauf,
         index="Region",
         columns="Kategorie",
@@ -577,41 +626,56 @@ def _(beispiel, pd, verkauf):
     ).round(0)
     beispiel(
         "Umsatz nach Region und Kategorie",
-        "Hier gibt es mehrfach Bestellungen je Kombination. `pivot_table` fasst sie mit `sum` zusammen.",
-        'pd.pivot_table(verkauf, index="Region", columns="Kategorie", values="Umsatz", aggfunc="sum", fill_value=0)',
-        _kreuztabelle,
+        "Hier passt 0: Ohne Bestellung gab es wirklich keinen Umsatz. Das ist etwas anderes als ein unbekannter Wert.",
+        'pd.pivot_table(\n    verkauf, index="Region", columns="Kategorie",\n    values="Umsatz", aggfunc="sum", fill_value=0,\n).round(0).head(5)',
+        _tabelle.head(5),
     )
     return
 
 
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(4, "Kilometer auf einen Blick", "jetzt"),
+        mo.md("""
+    Vergleiche mit `fahrten`, wie viele Kilometer je Station und Radtyp gefahren wurden.
+
+    - `km_tabelle`: Stationen als Zeilen, Radtypen als Spalten, summierte Kilometer als Werte
+    - Am Bahnhof wurde kein E-Bike ausgeliehen. Dort soll `0` stehen.
+
+    **Jetzt im Arbeitsheft:** Abschnitt „Übung 4“ bearbeiten, ca. 10 Minuten. Die Rückmeldung unter der Zelle zeigt, ob es stimmt.
+    """),
+    ])
+    return
 
 
-
-
+@app.cell
+def _(fahrten, loesung, pd):
+    _km_tabelle = pd.pivot_table(
+        fahrten, index="Station", columns="Radtyp", values="Kilometer", aggfunc="sum", fill_value=0
+    )
+    loesung(
+        4,
+        "Kilometer auf einen Blick",
+        "Am Altmarkt gibt es zwei Fahrten mit dem Stadtrad. `pivot` würde hier scheitern, `pivot_table` addiert sie.",
+        'km_tabelle = pd.pivot_table(\n    fahrten, index="Station", columns="Radtyp",\n    values="Kilometer", aggfunc="sum", fill_value=0,\n)',
+        _km_tabelle,
+    )
+    return
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.vstack([
-        mo.md("""
+    mo.md("""
     ## Häufige Stolperstellen
 
-    - Für mehrere Spalten: `df[["A", "B"]]` mit zwei Paar eckigen Klammern.
-    - Bei `loc` sind Zeilen- und Spaltenauswahl durch ein Komma getrennt.
-    - Bei mehreren Bedingungen: jede Bedingung einklammern und `&` oder `|` verwenden.
-    - `pivot()` schlägt fehl, wenn Zeilen- und Spaltenmerkmale nicht eindeutig sind. Dann `pivot_table()` mit `aggfunc` nutzen.
-    - Wenn du Spalten ergänzt, arbeite bei Bedarf mit `df.copy()` oder `assign()`, damit das Ausgangsobjekt erhalten bleibt.
-            """),
-        mo.center(mo.image(src="public/pivot_titanic_fehler.png", alt="Beispiel für den Fehler bei nicht eindeutigen Kombinationen mit pivot und die Lösung mit pivot_table", width=650)),
-        mo.md("*Wenn Kombinationen mehrfach vorkommen, braucht es eine Aggregation mit pivot_table.*"),
-    ], gap=1)
+    - Eine neue Spalte steht links vom `=` in eckigen Klammern: `df["Neu"] = ...`
+    - `dropna` und `fillna` geben ein neues Ergebnis zurück. Speichere es unter einem Namen.
+    - `count()` zählt nur vorhandene Werte, `size()` zählt alle Zeilen.
+    - Nach `groupby` fehlt oft noch die Kennzahl, zum Beispiel `sum()`.
+    - Meldet `pivot` doppelte Einträge, hilft `pivot_table` mit `aggfunc`.
+    """)
     return
-
-
-
-
-
-
 
 
 @app.cell(hide_code=True)
@@ -619,81 +683,14 @@ def _(mo):
     mo.md("""
     ## Das nehmen wir mit
 
-    - Eine Series ist eine beschriftete Spalte; ein DataFrame ist eine Tabelle.
-    - `head`, `info` und `describe` helfen, neue Daten zu prüfen.
-    - `loc` nutzt Labels, `iloc` nutzt Positionen.
-    - Bedingungen filtern Zeilen; Ausdrücke erzeugen neue Spalten.
-    - `groupby` und `pivot_table` machen Vergleiche zwischen Gruppen sichtbar.
+    - Fehlende Werte sind unbekannt. Entfernen oder ersetzen ist eine bewusste Entscheidung.
+    - Neue Spalten entstehen aus Ausdrücken für die ganze Tabelle.
+    - `groupby` berechnet Kennzahlen je Gruppe, `value_counts` zählt Häufigkeiten.
+    - `pivot` stellt um, `pivot_table` stellt um und fasst zusammen.
 
-    **Rückblick:** Welche Frage würdest du mit den heutigen Werkzeugen an eine Tabelle stellen?
+    **Rückblick:** Welche Gruppen würdest du in deinen eigenen Daten vergleichen?
     """)
     return
-
-
-
-
-
-
-
-
-@app.cell
-def _(beispiel, verkauf):
-    _loesung_neue_spalte = verkauf.assign(
-        Umsatz_neu=verkauf["Preis"] * verkauf["Menge"]
-    )
-    beispiel(
-        "Lösung · Eine Spalte berechnen",
-        "Preis mal Menge ergibt den Umsatz der jeweiligen Bestellung.",
-        'verkauf.assign(Umsatz_neu=verkauf["Preis"] * verkauf["Menge"])',
-        _loesung_neue_spalte[["Preis", "Menge", "Umsatz_neu"]].head(),
-    )
-    return
-
-
-
-
-
-
-
-
-@app.cell
-def _(beispiel, verkauf):
-    _loesung_gruppierung = (
-        verkauf.groupby("Kategorie")["Umsatz"].sum().sort_index().round(2)
-    )
-    beispiel(
-        "Lösung · Gruppieren und summieren",
-        "`groupby` bildet eine Gruppe pro Kategorie; `sum` addiert deren Umsätze.",
-        'verkauf.groupby("Kategorie")["Umsatz"].sum()',
-        _loesung_gruppierung,
-    )
-    return
-
-
-
-
-
-
-
-
-@app.cell
-def _(beispiel, pd, verkauf):
-    _loesung_pivot = pd.pivot_table(
-        verkauf,
-        index="Kategorie",
-        columns="Region",
-        values="Umsatz",
-        aggfunc="sum",
-        fill_value=0,
-    ).round(0)
-    beispiel(
-        "Lösung · Pivot-Tabelle erstellen",
-        "Die Pivot-Tabelle vergleicht Umsätze für jede Kategorie und Region.",
-        'pd.pivot_table(verkauf, index="Kategorie", columns="Region", values="Umsatz", aggfunc="sum", fill_value=0)',
-        _loesung_pivot,
-    )
-    return
-
 
 
 if __name__ == "__main__":

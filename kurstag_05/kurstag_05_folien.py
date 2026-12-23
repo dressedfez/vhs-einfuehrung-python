@@ -20,42 +20,84 @@ app = marimo.App(
 )
 
 
-
-
 @app.cell(hide_code=True)
 def _():
     import marimo as mo
-
     return (mo,)
-
-
-
-
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    import pandas as pd
     import pprint as _pprint
 
-    def beispiel(titel, erklaerung, code, ergebnis):
-        ausgabe = _pprint.pformat(
+    import pandas as pd
+
+    def _ausgabe(ergebnis):
+        """DataFrames als Tabelle, alles andere als Text anzeigen."""
+        if isinstance(ergebnis, pd.DataFrame):
+            tabelle = ergebnis.to_html(border=0)
+            return mo.Html(
+                "<style>.vhs-tabelle table{border-collapse:collapse;font-size:.95rem}"
+                ".vhs-tabelle th,.vhs-tabelle td{padding:.25rem .8rem;text-align:right;"
+                "border-bottom:1px solid #d7e3ef}.vhs-tabelle th{color:#082f5b;background:#f0f5fb}"
+                f"</style><div class='vhs-tabelle'>{tabelle}</div>"
+            )
+        text = ergebnis if isinstance(ergebnis, str) else _pprint.pformat(
             ergebnis, width=88, compact=True, sort_dicts=False
         )
-        return mo.md(
-            f"## {titel}\n\n"
-            f"{erklaerung}\n\n"
-            f"**Python-Code**\n\n"
-            f"```python\n{code}\n```\n\n"
-            f"**Ergebnis**\n\n"
-            f"```text\n{ausgabe}\n```"
+        return mo.md(f"```text\n{text}\n```")
+
+    def _code_und_ergebnis(erklaerung, code, ergebnis):
+        return [
+            mo.md(
+                f"{erklaerung}\n\n**Python-Code**\n\n"
+                f"```python\n{code}\n```\n\n**Ergebnis**"
+            ),
+            _ausgabe(ergebnis),
+        ]
+
+    def beispiel(titel, erklaerung, code, ergebnis, nebeneinander=False):
+        """Mit nebeneinander=True steht das Ergebnis rechts, für lange Ausgaben."""
+        if nebeneinander:
+            return mo.vstack([
+                mo.md(f"## {titel}\n\n{erklaerung}"),
+                mo.hstack(
+                    [
+                        mo.md(f"**Python-Code**\n\n```python\n{code}\n```"),
+                        mo.vstack([mo.md("**Ergebnis**"), _ausgabe(ergebnis)]),
+                    ],
+                    widths="equal",
+                    gap=2,
+                ),
+            ])
+        return mo.vstack(
+            [mo.md(f"## {titel}"), *_code_und_ergebnis(erklaerung, code, ergebnis)]
         )
 
-    return beispiel, pd
+    def uebung_kopf(nummer, titel, art="uebung", gesamt=2):
+        """Farbiger Kopf mit Linien, damit Übungen und Lösungen sofort auffallen."""
+        farbe, hintergrund = ("#237a3b", "#eef8f0") if art == "loesung" else ("#ed6a32", "#fff4ec")
+        marke = {
+            "uebung": f"Übung {nummer} von {gesamt}",
+            "jetzt": f"Jetzt Übung {nummer} von {gesamt} · im Arbeitsheft",
+            "loesung": f"Lösung · Übung {nummer}",
+        }[art]
+        return mo.Html(
+            f'<div style="border-top:6px solid {farbe};border-bottom:2px solid {farbe};'
+            f'background:{hintergrund};padding:.9rem 1.2rem;margin:0 0 .8rem;text-align:left">'
+            f'<span style="display:inline-block;background:{farbe};color:#fff;font-weight:800;'
+            f'font-size:1.05rem;letter-spacing:.12em;text-transform:uppercase;padding:.15rem .6rem;'
+            f'border-radius:4px">{marke}</span>'
+            f'<div style="margin:.35rem 0 0;color:#082f5b;font-size:2.3rem;font-weight:700;'
+            f'line-height:1.2">{titel}</div></div>'
+        )
 
-
-
-
+    def loesung(nummer, titel, erklaerung, code, ergebnis):
+        return mo.vstack([
+            uebung_kopf(nummer, titel, "loesung"),
+            *_code_und_ergebnis(erklaerung, code, ergebnis),
+        ])
+    return beispiel, loesung, pd, uebung_kopf
 
 
 @app.cell(hide_code=True)
@@ -103,22 +145,57 @@ def _(mo):
     return
 
 
-
-
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
     ## Unser Weg heute
 
-    Tabellen laden und prüfen, Spalten auswählen und Zeilen mit einer oder mehreren Bedingungen filtern. Zum Schluss steuern wir die Auswahl mit interaktiven Elementen.
+    In Kurstag 4 haben wir eigene Klassen gebaut und Packages importiert. Heute nutzen wir ein fertiges Package: **Pandas** mit der Klasse `DataFrame`.
+
+    Tabellen laden und prüfen, Spalten und Zeilen auswählen, mit Bedingungen filtern. Zum Schluss steuern wir die Auswahl mit interaktiven Elementen.
 
     **Leitfrage:** Welche Bestellungen passen zu unserer Frage?
+
+    **Nächstes Mal in Kurstag 6:** fehlende Werte, neue Spalten, Gruppen und Pivot-Tabellen.
     """)
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Gemeinsam am Rechner
+
+    - Zu zweit: Eine Person tippt, die andere erklärt und prüft.
+    - Nach jeder Übung die Rollen wechseln.
+    - Erst überlegen, welche Zeilen und Spalten übrig bleiben, dann ausführen und vergleichen.
+    - Bei einem Fehler die erste rote Zelle lesen und dort beginnen.
+
+    **Schon Erfahrung?** Bearbeite den Zusatzteil im Arbeitsheft.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Das Notebook öffnen
+
+    Im Terminal im Ordner `kurstag_05`:
+
+    ```sh
+    uvx marimo run --sandbox kurstag_05_folien.py
+    ```
+
+    Für Live-Coding und die Folienansicht:
+
+    ```sh
+    uvx marimo edit --sandbox kurstag_05_folien.py
+    ```
+
+    `--sandbox` installiert Pandas automatisch mit. Mit den Pfeiltasten blättern. **C** öffnet den Code der aktuellen Zelle; **Shift+Enter** führt sie aus.
+    """)
+    return
 
 
 @app.cell(hide_code=True)
@@ -127,97 +204,89 @@ def _(mo):
         mo.md("""
     ## Von der Tabelle zur Erkenntnis
 
-    Eine Datenanalyse beginnt mit einer konkreten Frage. Dann prüfen wir, welche Daten und Spalten dafür passen, filtern die benötigten Zeilen und fassen die Ergebnisse zusammen.
+    Eine Datenanalyse beginnt mit einer Frage. Dann prüfen wir, welche Daten dazu passen, wählen die nötigen Zeilen und Spalten aus und fassen die Ergebnisse zusammen.
 
-    **Beispiel:** In welcher Region wurde welcher Umsatz erzielt?
-
-    Wir arbeiten heute mit einem kleinen Ausschnitt aus einer Online-Shop-Tabelle. Die Methoden lassen sich später auf größere Datensätze übertragen.
-            """),
-        mo.center(mo.image(src="public/datenanalyse-ablauf.svg", alt="Ablauf einer Datenanalyse von der Datensammlung bis zur Kommunikation", width=560)),
-        mo.md("*Der Ablauf erinnert daran, dass Bereinigen, Auswerten und Kommunizieren zusammengehören.*"),
+    **Beispiel:** Welche Bestellungen aus Hamburg brachten mehr als 500 Euro Umsatz?
+    """),
+        mo.center(mo.image(src="public/datenanalyse-ablauf.svg", alt="Ablauf einer Datenanalyse von der Datensammlung bis zur Kommunikation", width=460)),
+        mo.md("*Heute geht es um das Laden, Prüfen und Auswählen, in Kurstag 6 um das Bereinigen und Auswerten.*"),
     ], gap=1)
     return
-
-
-
-
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.center(
-        mo.image(
-            "public/01_table_dataframe.svg",
-            alt="Ein DataFrame mit Zeilen, Spalten und Index",
-            width=480,
-        )
-    )
-    return
-
-
-
-
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.vstack([
         mo.md("""
-    ## Zwei wichtige Datenstrukturen
+    ## Series und DataFrame
 
     - **Series:** eine einzelne Spalte mit Index und Werten.
     - **DataFrame:** eine Tabelle aus mehreren benannten Series.
 
-    Den Index verwendet Pandas, um Zeilen zu finden. Spaltennamen beschreiben, welche Information in jeder Spalte steht.
-            """),
-        mo.center(mo.image(src="public/01_table_series.svg", alt="Schematische Darstellung einer Pandas-Series als einzelne beschriftete Spalte", width=180)),
-        mo.md("*Eine Series bildet die einzelne Spalte; der DataFrame auf der vorherigen Folie verbindet mehrere Spalten zu einer Tabelle.*"),
+    Der Index kennzeichnet die Zeilen. Spaltennamen beschreiben, welche Information in jeder Spalte steht.
+    """),
+        mo.hstack([
+            mo.image(src="public/01_table_series.svg", alt="Schematische Darstellung einer Series als einzelne beschriftete Spalte", width=150),
+            mo.image(src="public/01_table_dataframe.svg", alt="Schematische Darstellung eines DataFrames mit Zeilen, Spalten und Index", width=300),
+        ], justify="center", gap=2),
+        mo.md("*Links eine Series, rechts ein DataFrame aus mehreren Spalten.*"),
     ], gap=1)
     return
 
 
-
-
-
-
 @app.cell
 def _(beispiel, pd):
-    _besuche = pd.Series(
-        [12, 18, 15], index=["Montag", "Dienstag", "Mittwoch"], name="Besuche"
-    )
+    _besuche = pd.Series([12, 18, 15], index=["Mo", "Di", "Mi"], name="Besuche")
     beispiel(
         "Eine Series erstellen",
         "Werte, Index und Name machen aus einer Liste eine beschriftete Spalte.",
-        'pd.Series([12, 18, 15], index=["Montag", "Dienstag", "Mittwoch"], name="Besuche")',
+        'pd.Series([12, 18, 15], index=["Mo", "Di", "Mi"], name="Besuche")',
         _besuche,
     )
     return
 
 
-
-
-
-
 @app.cell
 def _(beispiel, pd):
-    _kurse = pd.DataFrame(
-        {
-            "Kurs": ["Python", "Excel", "Daten"],
-            "Teilnehmende": [12, 16, 9],
-            "Gebühr": [48.0, 36.0, 52.0],
-        }
-    )
+    _kurse = pd.DataFrame({"Kurs": ["Python", "Excel"], "Teilnehmende": [12, 16]})
     beispiel(
         "Ein DataFrame aus einem Dictionary",
-        "Jeder Schlüssel wird zu einem Spaltennamen. Die Listen liefern die Werte jeder Spalte.",
+        "Jeder Schlüssel wird zu einem Spaltennamen. Die Listen liefern die Werte der Spalten.",
         'pd.DataFrame({"Kurs": ["Python", "Excel"], "Teilnehmende": [12, 16]})',
         _kurse,
     )
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Tabellen aus Dateien lesen
+
+    Meist liegen Daten schon in einer Datei. Pandas liest unter anderem CSV und Excel:
+
+    ```python
+    import pandas as pd
+
+    pd.read_csv("verkauf.csv")
+    pd.read_excel("verkauf.xlsx", sheet_name="Tabelle1")
+    ```
+
+    Der Dateiname ist relativ zu dem Ordner, in dem das Notebook gestartet wurde.
+    """)
+    return
 
 
+@app.cell
+def _(beispiel, pd):
+    verkauf = pd.read_excel("online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten")
+    beispiel(
+        "Die Verkaufsdaten laden",
+        "Jede Zeile ist eine Bestellung in einem Online-Shop. `head()` zeigt die ersten fünf Zeilen.",
+        'verkauf = pd.read_excel("online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten")\nverkauf.head()',
+        verkauf.head(),
+    )
+    return (verkauf,)
 
 
 @app.cell(hide_code=True)
@@ -225,101 +294,42 @@ def _(mo):
     mo.md("""
     ## Erst die Daten prüfen
 
-    Bei einer neuen Tabelle schauen wir zuerst auf die Form und einige Zeilen. Danach prüfen wir die Spalten und Datentypen. So fällt auf, wenn Werte fehlen oder als falscher Typ eingelesen wurden.
+    - `shape` nennt die Anzahl der Zeilen und Spalten.
+    - `head()` und `tail()` zeigen die ersten und letzten Zeilen.
+    - `info()` nennt Spalten, Datentypen und vorhandene Werte.
+    - `describe()` fasst Zahlenspalten zusammen.
 
-    - `head()` zeigt die ersten Zeilen.
-    - `tail()` zeigt die letzten Zeilen.
-    - `info()` nennt Spalten, Datentypen und fehlende Werte.
-    - `describe()` fasst numerische Spalten zusammen.
+    So fällt früh auf, wenn Werte fehlen oder eine Spalte einen unerwarteten Typ hat.
     """)
     return
 
 
-
-
-
-
 @app.cell
-def _(beispiel, pd):
-    verkauf = pd.read_excel(
-        "online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten"
-    )
+def _(beispiel, verkauf):
+    import io as _io
+
+    _puffer = _io.StringIO()
+    verkauf.info(buf=_puffer)
     beispiel(
-        "Die Beispieldaten ansehen",
-        "Wir lesen die lokale Excel-Datei ein und sehen zunächst nur fünf Zeilen.",
-        'verkauf = pd.read_excel("online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten")\nverkauf.head()',
-        verkauf.head(),
+        "Spalten und Datentypen prüfen",
+        "Alle Spalten haben 250 Werte, es fehlt also nichts. `object` bedeutet hier Text: Auch `Datum` wurde als Text eingelesen.",
+        "verkauf.info()",
+        _puffer.getvalue().strip(),
+        nebeneinander=True,
     )
-    return (verkauf,)
-
-
-
-
+    return
 
 
 @app.cell
 def _(beispiel, verkauf):
-    _pruefung = {
-        "Form (Zeilen, Spalten)": verkauf.shape,
-        "Spalten": list(verkauf.columns),
-        "Erste Zeilen": verkauf.head(3),
-        "Statistik für Preis und Menge": verkauf[["Preis", "Menge"]]
-        .describe()
-        .round(2),
-    }
     beispiel(
-        "Form, Spalten und Kennzahlen",
-        "`shape` zählt Zeilen und Spalten. `describe()` zeigt zum Beispiel Mittelwert und Spannweite.",
-        'verkauf.shape\nverkauf.columns\nverkauf[["Preis", "Menge"]].describe()',
-        _pruefung,
+        "Kennzahlen mit `describe()`",
+        "`mean` ist der Mittelwert, `50%` der Median. Beim Umsatz liegt der Mittelwert weit über dem Median: Wenige große Bestellungen ziehen ihn nach oben.",
+        'spalten = ["Preis", "Menge", "Umsatz"]\nverkauf[spalten].describe().round(2)',
+        verkauf[["Preis", "Menge", "Umsatz"]].describe().round(2),
+        nebeneinander=True,
     )
     return
-
-
-
-
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ## Daten aus Dateien lesen und speichern
-
-    Pandas kann unter anderem CSV- und Excel-Dateien lesen:
-
-    ```python
-    pd.read_csv("verkauf.csv")
-    pd.read_excel("verkauf.xlsx", sheet_name="Tabelle1")
-    ```
-
-    Der Dateiname ist relativ zum Arbeitsordner. Beim Speichern geben wir mit `index=False` an, dass der technische Zeilenindex nicht als eigene Spalte exportiert werden soll.
-
-    ```python
-    df.to_csv("auswertung.csv", index=False)
-    df.to_excel("auswertung.xlsx", index=False)
-    ```
-    """)
-    return
-
-
-
-
-
-
-@app.cell
-def _(beispiel, verkauf):
-    _csv_text = verkauf.head(3).to_csv(index=False)
-    beispiel(
-        "CSV-Ausgabe vorbereiten",
-        "Ohne Dateinamen gibt `to_csv()` den CSV-Text zurück. Mit einem Dateinamen wird er gespeichert.",
-        "verkauf.head(3).to_csv(index=False)",
-        _csv_text,
-    )
-    return
-
-
-
-
 
 
 @app.cell(hide_code=True)
@@ -328,39 +338,28 @@ def _(mo):
         mo.md("""
     ## Spalten auswählen
 
-    Mit einem Spaltennamen in eckigen Klammern erhalten wir eine Series. Mit einer Liste von Spaltennamen erhalten wir einen DataFrame.
-
     ```python
-    df["Produkt"]
-    df[["Produkt", "Umsatz"]]
+    verkauf["Produkt"]              # ein Name: Series
+    verkauf[["Produkt", "Umsatz"]]  # Liste von Namen: DataFrame
     ```
 
-    Die zweite Schreibweise ist für mehrere Spalten wichtig: Die innere Liste nennt die gewünschten Spalten.
-            """),
-        mo.center(mo.image(src="public/03_subset_columns.svg", alt="Grafik zur Auswahl bestimmter DataFrame-Spalten", width=700)),
-        mo.md("*Die Grafik zeigt, wie eine Auswahl bestimmte Spalten beibehält.*"),
+    Die äußeren Klammern wählen aus, die innere Liste nennt die Spalten.
+    """),
+        mo.center(mo.image(src="public/03_subset_columns.svg", alt="Grafik zur Auswahl bestimmter Spalten eines DataFrames", width=620)),
+        mo.md("*Die Auswahl behält alle Zeilen, aber nur bestimmte Spalten.*"),
     ], gap=1)
     return
 
 
-
-
-
-
 @app.cell
 def _(beispiel, verkauf):
-    _auswahl = verkauf[["Produkt", "Umsatz"]].head(5)
     beispiel(
         "Zwei Spalten auswählen",
-        "Wir behalten den Produktnamen und den Umsatz jeder Zeile.",
+        "Wir behalten den Produktnamen und den Umsatz jeder Bestellung.",
         'verkauf[["Produkt", "Umsatz"]].head()',
-        _auswahl,
+        verkauf[["Produkt", "Umsatz"]].head(),
     )
     return
-
-
-
-
 
 
 @app.cell(hide_code=True)
@@ -368,48 +367,72 @@ def _(mo):
     mo.md("""
     ## `loc` und `iloc`
 
-    - `loc` wählt Zeilen und Spalten über **Labels** aus, zum Beispiel über einen Namen.
-    - `iloc` wählt über **Positionen** aus, also über Zahlen von 0 an.
+    In `df.loc[zeilen, spalten]` stehen Zeilen und Spalten durch ein Komma getrennt.
 
-    Bei `loc` ist das Ende eines Bereichs eingeschlossen. Bei `iloc` ist das Ende ausgeschlossen – wie bei normalen Python-Slices.
+    | | wählt nach | Ende eines Bereichs |
+    | --- | --- | --- |
+    | `loc` | **Labels**, also Index und Spaltennamen | eingeschlossen |
+    | `iloc` | **Positionen** ab 0 | ausgeschlossen, wie bei Listen |
+
+    Spaltennamen mit `loc` bleiben auch dann richtig, wenn sich die Reihenfolge der Spalten ändert.
     """)
     return
 
 
-
-
-
-
 @app.cell
 def _(beispiel, verkauf):
-    _labels = verkauf.loc[0:4, ["Produkt", "Umsatz"]]
     beispiel(
         "Mit `loc` nach Labels auswählen",
-        "Der Bereich `0:4` enthält beim Label-Zugriff beide Endpunkte.",
+        "Der Bereich `0:4` enthält beide Enden, also fünf Zeilen.",
         'verkauf.loc[0:4, ["Produkt", "Umsatz"]]',
-        _labels,
+        verkauf.loc[0:4, ["Produkt", "Umsatz"]],
     )
     return
-
-
-
-
 
 
 @app.cell
 def _(beispiel, verkauf):
-    _positionen = verkauf.iloc[0:5, [1, 5]]
     beispiel(
         "Mit `iloc` nach Positionen auswählen",
-        "Die Zeilen 0 bis 4 und die Spalten an Position 1 und 5 werden ausgewählt. Die Endposition 5 ist ausgeschlossen.",
+        "Dieselbe Auswahl: Zeilen 0 bis 4, dazu die Spalten an Position 1 und 5. Die Endposition 5 gehört bei den Zeilen nicht mehr dazu.",
         "verkauf.iloc[0:5, [1, 5]]",
-        _positionen,
+        verkauf.iloc[0:5, [1, 5]],
     )
     return
 
 
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(1, "Wandertouren ansehen", "jetzt"),
+        mo.md("""
+    Im Arbeitsheft liegt eine kleine Tabelle `touren` mit sechs Wandertouren.
+
+    - `uebersicht`: alle Touren, nur die Spalten `Tour` und `Stunden`
+    - `erste_drei`: nur die ersten drei Touren, mit `Tour` und `Strecke_km`
+
+    **Jetzt im Arbeitsheft:** Abschnitt „Übung 1“ bearbeiten, ca. 10 Minuten. Die Rückmeldung unter der Zelle zeigt, ob es stimmt.
+    """),
+    ])
+    return
 
 
+@app.cell
+def _(loesung, pd):
+    touren = pd.DataFrame({
+        "Tour": ["Talrunde", "Felsenweg", "Seeblick", "Waldpfad", "Gipfeltour", "Mühlenweg"],
+        "Strecke_km": [6.5, 12.0, 8.0, 4.5, 15.5, 9.0],
+        "Stunden": [2.0, 4.5, 2.5, 1.5, 6.0, 3.0],
+        "Schwierigkeit": ["leicht", "schwer", "leicht", "leicht", "schwer", "mittel"],
+    })
+    loesung(
+        1,
+        "Wandertouren ansehen",
+        "Bei `loc` ist das Ende eingeschlossen, deshalb `0:2` für drei Zeilen. Gleichwertig: `touren.iloc[0:3, [0, 1]]`.",
+        'uebersicht = touren[["Tour", "Stunden"]]\nerste_drei = touren.loc[0:2, ["Tour", "Strecke_km"]]\nerste_drei',
+        touren.loc[0:2, ["Tour", "Strecke_km"]],
+    )
+    return (touren,)
 
 
 @app.cell(hide_code=True)
@@ -418,42 +441,31 @@ def _(mo):
         mo.md("""
     ## Zeilen mit einer Bedingung filtern
 
-    Ein Vergleich wie `verkauf["Umsatz"] > 500` erzeugt für jede Zeile `True` oder `False`. Diese Wahrheitswerte können wir als Filter verwenden.
+    Ein Vergleich ergibt für jede Zeile `True` oder `False`. Diese **Maske** wählt die passenden Zeilen aus.
 
     ```python
     maske = verkauf["Umsatz"] > 500
     verkauf.loc[maske]
     ```
 
-    Lies den Vergleich als Frage: „Ist der Umsatz dieser Zeile größer als 500?“
-            """),
-        mo.center(mo.image(src="public/03_subset_rows.svg", alt="Grafik zum Filtern passender DataFrame-Zeilen", width=700)),
-        mo.md("*Die Bedingung wird zeilenweise geprüft und wählt nur passende Einträge aus.*"),
+    Lies die Maske als Frage: „Ist der Umsatz dieser Bestellung größer als 500?“
+    """),
+        mo.center(mo.image(src="public/03_subset_rows.svg", alt="Grafik zum Filtern passender Zeilen eines DataFrames", width=620)),
+        mo.md("*Nur Zeilen mit `True` bleiben übrig. Das kennst du von `filter` aus Kurstag 3.*"),
     ], gap=1)
     return
-
-
-
-
 
 
 @app.cell
 def _(beispiel, verkauf):
     _maske = verkauf["Umsatz"] > 500
-    _teure_bestellungen = verkauf.loc[
-        _maske, ["Produkt", "Region", "Umsatz"]
-    ].head(6)
     beispiel(
         "Bestellungen über 500 Euro",
-        "Die Maske wählt nur Zeilen aus, die die Bedingung erfüllen.",
+        "Vor dem Komma steht die Maske, danach stehen die gewünschten Spalten.",
         'maske = verkauf["Umsatz"] > 500\nverkauf.loc[maske, ["Produkt", "Region", "Umsatz"]].head()',
-        _teure_bestellungen,
+        verkauf.loc[_maske, ["Produkt", "Region", "Umsatz"]].head(),
     )
     return
-
-
-
-
 
 
 @app.cell(hide_code=True)
@@ -462,45 +474,79 @@ def _(mo):
         mo.md("""
     ## Mehrere Bedingungen verbinden
 
-    Setze jede Bedingung in Klammern und verbinde sie mit:
-
-    - `&` für **und**
-    - `|` für **oder**
-    - `~` für **nicht**
+    - `&` bedeutet **und**, `|` bedeutet **oder**, `~` bedeutet **nicht**.
+    - Jede Bedingung steht in Klammern.
 
     ```python
     (verkauf["Region"] == "Hamburg") & (verkauf["Umsatz"] > 500)
     ```
 
-    Für Pandas-Series verwenden wir `&` und `|`, nicht die Python-Wörter `and` und `or`.
-            """),
-        mo.center(mo.image(src="public/03_subset_columns_rows.svg", alt="Grafik zur gemeinsamen Auswahl von Zeilen und Spalten", width=700)),
-        mo.md("*Hier werden Zeilenbedingungen und Spaltenauswahl kombiniert.*"),
+    Die Wörter `and`, `or` und `not` funktionieren mit einer ganzen Series nicht.
+    """),
+        mo.center(mo.image(src="public/03_subset_columns_rows.svg", alt="Grafik zur gemeinsamen Auswahl von Zeilen und Spalten", width=620)),
+        mo.md("*Zeilen filtern und Spalten wählen lassen sich verbinden.*"),
     ], gap=1)
     return
 
 
-
-
-
-
 @app.cell
 def _(beispiel, verkauf):
-    _hamburg_und_hoch = verkauf.loc[
-        (verkauf["Region"] == "Hamburg") & (verkauf["Umsatz"] > 500),
-        ["Produkt", "Kategorie", "Umsatz"],
-    ].head(5)
     beispiel(
-        "Zwei Bedingungen",
-        "Hier bleiben Bestellungen aus Hamburg, deren Umsatz über 500 Euro liegt.",
-        'verkauf.loc[(verkauf["Region"] == "Hamburg") & (verkauf["Umsatz"] > 500)]',
-        _hamburg_und_hoch,
+        "Beide Bedingungen müssen zutreffen",
+        "Übrig bleiben Bestellungen aus Hamburg mit mehr als 500 Euro Umsatz.",
+        'verkauf.loc[\n    (verkauf["Region"] == "Hamburg") & (verkauf["Umsatz"] > 500),\n    ["Produkt", "Kategorie", "Umsatz"],\n].head()',
+        verkauf.loc[
+            (verkauf["Region"] == "Hamburg") & (verkauf["Umsatz"] > 500),
+            ["Produkt", "Kategorie", "Umsatz"],
+        ].head(),
     )
     return
 
 
+@app.cell
+def _(beispiel, verkauf):
+    beispiel(
+        "Mehrere erlaubte Werte mit `isin`",
+        "`isin` prüft, ob ein Wert in einer Liste vorkommt. Das ist kürzer als mehrere Vergleiche mit `|`.",
+        'verkauf.loc[verkauf["Region"].isin(["Dresden", "Leipzig"]), ["Produkt", "Region"]].head()',
+        verkauf.loc[verkauf["Region"].isin(["Dresden", "Leipzig"]), ["Produkt", "Region"]].head(),
+    )
+    return
 
 
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(2, "Passende Touren finden", "jetzt"),
+        mo.md("""
+    Wieder mit der Tabelle `touren`, jeweils nur die Spalten `Tour` und `Stunden`:
+
+    - `kurz_und_leicht`: leichte Touren mit höchstens 7 km. Erwartet: Talrunde, Waldpfad
+    - `mittel_oder_kurz`: Touren, die mittelschwer sind oder weniger als 2 Stunden dauern. Erwartet: Waldpfad, Mühlenweg
+
+    **Jetzt im Arbeitsheft:** Abschnitt „Übung 2“ bearbeiten, ca. 15 Minuten. Die Rückmeldung unter der Zelle zeigt, ob es stimmt.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _(loesung, touren):
+    _maske_und = (touren["Schwierigkeit"] == "leicht") & (touren["Strecke_km"] <= 7)
+    _maske_oder = (touren["Schwierigkeit"] == "mittel") | (touren["Stunden"] < 2)
+    _kurz_und_leicht = touren.loc[_maske_und, ["Tour", "Stunden"]]
+    _mittel_oder_kurz = touren.loc[_maske_oder, ["Tour", "Stunden"]]
+    loesung(
+        2,
+        "Passende Touren finden",
+        "„Höchstens 7“ schließt die 7 ein, deshalb `<=`. Bei `|` genügt eine der beiden Bedingungen.",
+        'maske_und = (touren["Schwierigkeit"] == "leicht") & (touren["Strecke_km"] <= 7)\nkurz_und_leicht = touren.loc[maske_und, ["Tour", "Stunden"]]\nmaske_oder = (touren["Schwierigkeit"] == "mittel") | (touren["Stunden"] < 2)\nmittel_oder_kurz = touren.loc[maske_oder, ["Tour", "Stunden"]]',
+        {
+            "kurz_und_leicht": list(_kurz_und_leicht["Tour"]),
+            "mittel_oder_kurz": list(_mittel_oder_kurz["Tour"]),
+        },
+    )
+    return
 
 
 @app.cell(hide_code=True)
@@ -508,59 +554,38 @@ def _(mo):
     mo.md("""
     ## Interaktiv filtern
 
-    Wähle eine Stadt und eine oder mehrere Kategorien aus. Die Tabelle unter den Auswahlfeldern aktualisiert sich direkt.
+    Auswahlfelder aus Kurstag 2 liefern die Werte für unsere Filter. Ändert sich die Auswahl, rechnet marimo die Tabelle neu.
 
-    **Beobachte:** Welche Zeilen bleiben übrig, wenn du die Auswahl änderst?
+    **Beobachte:** Welche Zeilen bleiben übrig, wenn du Region oder Kategorien änderst?
     """)
     return
 
 
-
-
-
-
 @app.cell(hide_code=True)
 def _(mo, verkauf):
-    _regionen = ["Alle"] + sorted(verkauf["Region"].dropna().unique().tolist())
-    _kategorien = sorted(verkauf["Kategorie"].dropna().unique().tolist())
     auswahl_region = mo.ui.dropdown(
-        options=_regionen, value="Alle", label="Region"
+        options=["Alle", *sorted(verkauf["Region"].unique())], value="Alle", label="Region"
     )
     auswahl_kategorie = mo.ui.multiselect(
-        options=_kategorien,
-        value=_kategorien[:2],
+        options=sorted(verkauf["Kategorie"].unique()),
+        value=["Audio", "Computer"],
         label="Kategorien (leer = alle)",
     )
     return auswahl_kategorie, auswahl_region
 
 
-
-
-
-
 @app.cell
 def _(auswahl_kategorie, auswahl_region, mo, verkauf):
-    _maske_region = (
-        True
-        if auswahl_region.value == "Alle"
-        else verkauf["Region"].eq(auswahl_region.value)
-    )
-    _gewählte_kategorien = auswahl_kategorie.value or _kategorien
-    _maske_kategorie = verkauf["Kategorie"].isin(_gewählte_kategorien)
-    _treffer = verkauf.loc[
-        _maske_region & _maske_kategorie,
-        ["Produkt", "Kategorie", "Region", "Umsatz"],
-    ]
+    _treffer = verkauf[["Produkt", "Kategorie", "Region", "Umsatz"]]
+    if auswahl_region.value != "Alle":
+        _treffer = _treffer.loc[_treffer["Region"] == auswahl_region.value]
+    if auswahl_kategorie.value:
+        _treffer = _treffer.loc[_treffer["Kategorie"].isin(auswahl_kategorie.value)]
+
     mo.vstack(
         [
-            mo.hstack(
-                [auswahl_region, auswahl_kategorie], widths=[1, 2], gap=1
-            ),
-            mo.md(
-                f"**{len(_treffer):,} Treffer · erste 8 Zeilen**".replace(
-                    ",", "."
-                )
-            ),
+            mo.hstack([auswahl_region, auswahl_kategorie], widths=[1, 2], gap=1),
+            mo.md(f"**{len(_treffer)} Treffer · erste 8 Zeilen**"),
             _treffer.head(8),
         ],
         gap=1,
@@ -568,44 +593,30 @@ def _(auswahl_kategorie, auswahl_region, mo, verkauf):
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Auswahl speichern
 
+    ```python
+    treffer.to_csv("auswahl.csv", index=False)
+    treffer.to_excel("auswahl.xlsx", index=False)
+    ```
 
+    `index=False` verhindert, dass der Zeilenindex als zusätzliche Spalte in der Datei landet.
+    """)
+    return
 
 
 @app.cell
 def _(beispiel, verkauf):
-    _loesung_auswahl = verkauf.loc[
-        verkauf["Region"].eq("Hamburg"), ["Produkt", "Umsatz"]
-    ]
     beispiel(
-        "Lösung · Zeilen und Spalten auswählen",
-        "Erst filtern wir die Region. Dann wählen wir zwei benannte Spalten aus.",
-        'verkauf.loc[verkauf["Region"] == "Hamburg", ["Produkt", "Umsatz"]]',
-        _loesung_auswahl.head(8),
+        "So sieht der CSV-Text aus",
+        "Ohne Dateinamen gibt `to_csv` den Text zurück, statt eine Datei zu schreiben.",
+        'verkauf[["Produkt", "Region", "Umsatz"]].head(3).to_csv(index=False)',
+        verkauf[["Produkt", "Region", "Umsatz"]].head(3).to_csv(index=False),
     )
     return
-
-
-
-
-
-
-
-@app.cell
-def _(beispiel, verkauf):
-    _loesung_filter = verkauf.loc[
-        (verkauf["Region"] == "Hamburg") & (verkauf["Umsatz"] > 500),
-        ["Produkt", "Kategorie", "Umsatz"],
-    ]
-    beispiel(
-        "Lösung · Zwei Bedingungen verbinden",
-        "Jede Bedingung steht in Klammern. `&` verlangt, dass beide Bedingungen zutreffen.",
-        'verkauf.loc[(verkauf["Region"] == "Hamburg") & (verkauf["Umsatz"] > 500), ["Produkt", "Kategorie", "Umsatz"]]',
-        _loesung_filter.head(8),
-    )
-    return
-
-
 
 
 @app.cell(hide_code=True)
@@ -613,10 +624,10 @@ def _(mo):
     mo.md("""
     ## Das nehmen wir mit
 
-    - `head`, `info` und `describe` helfen, eine Tabelle zuerst zu prüfen.
-    - Mit Spaltennamen und `loc` wählen wir gezielt Daten aus.
-    - Boolesche Masken filtern einzelne Bedingungen oder deren Kombination.
-    - Interaktive Auswahlen aktualisieren die gezeigte Tabelle.
+    - `shape`, `head`, `info` und `describe` helfen, eine Tabelle zuerst zu prüfen.
+    - `loc` wählt nach Labels, `iloc` nach Positionen.
+    - Masken filtern Zeilen; `&`, `|` und `~` verbinden Bedingungen.
+    - Auswahlfelder machen einen Filter interaktiv.
 
     **Rückblick:** Welche Spalten und Bedingungen brauchst du für deine nächste Datenfrage?
     """)
