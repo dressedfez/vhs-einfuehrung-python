@@ -109,7 +109,7 @@ def _(mo):
     `__init__` richtet eine neue Instanz ein. `self` bezeichnet die Instanz, mit der gerade gearbeitet wird.
     """),
         mo.center(mo.image(
-            src="public/KlassendiagrammKurs.png",
+            src=mo.notebook_dir() / "public/KlassendiagrammKurs.png",
             alt="UML-Klassendiagramm der Klasse Kurs mit den Attributen titel und plaetze und den Methoden __init__ und beschreibung, darunter das Objekt python_kurs als Instanz",
             width=560,
         )),
@@ -268,7 +268,7 @@ def _(mo):
     `super()` ruft Verhalten der Oberklasse auf.
     """),
         mo.center(mo.image(
-            src="public/KlassendiagrammVererbung.png",
+            src=mo.notebook_dir() / "public/KlassendiagrammVererbung.png",
             alt="UML-Klassendiagramm: Student und Dozent erben von Person und überschreiben beschreibung; ein Kurs hat einen Dozenten als Kursleitung",
             width=760,
         )),

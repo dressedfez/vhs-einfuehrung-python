@@ -108,8 +108,8 @@ def _(mo):
     Der Index kennzeichnet die Zeilen. Spaltennamen beschreiben, welche Information in jeder Spalte steht.
     """),
         mo.hstack([
-            mo.image(src="public/01_table_series.svg", alt="Schematische Darstellung einer Series als einzelne beschriftete Spalte", width=150),
-            mo.image(src="public/01_table_dataframe.svg", alt="Schematische Darstellung eines DataFrames mit Zeilen, Spalten und Index", width=300),
+            mo.image(src=mo.notebook_dir() / "public/01_table_series.svg", alt="Schematische Darstellung einer Series als einzelne beschriftete Spalte", width=150),
+            mo.image(src=mo.notebook_dir() / "public/01_table_dataframe.svg", alt="Schematische Darstellung eines DataFrames mit Zeilen, Spalten und Index", width=300),
         ], justify="center", gap=2),
         mo.md("*Links eine Series, rechts ein DataFrame aus mehreren Spalten.*"),
     ], gap=1)
@@ -150,8 +150,8 @@ def _(mo):
 
 
 @app.cell
-def _(pd):
-    verkauf = pd.read_excel("online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten")
+def _(mo, pd):
+    verkauf = pd.read_excel(mo.notebook_dir() / "online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten")
     verkauf.head()
     return (verkauf,)
 
@@ -194,7 +194,7 @@ def _(mo):
     verkauf[["Produkt", "Umsatz"]]  # Liste von Namen: DataFrame
     ```
     """),
-        mo.center(mo.image(src="public/03_subset_columns.svg", alt="Grafik zur Auswahl bestimmter Spalten eines DataFrames", width=560)),
+        mo.center(mo.image(src=mo.notebook_dir() / "public/03_subset_columns.svg", alt="Grafik zur Auswahl bestimmter Spalten eines DataFrames", width=560)),
         mo.md("*Die Auswahl behält alle Zeilen, aber nur bestimmte Spalten.*"),
     ], gap=1)
     return
@@ -305,7 +305,7 @@ def _(mo):
     verkauf.loc[maske]
     ```
     """),
-        mo.center(mo.image(src="public/03_subset_rows.svg", alt="Grafik zum Filtern passender Zeilen eines DataFrames", width=560)),
+        mo.center(mo.image(src=mo.notebook_dir() / "public/03_subset_rows.svg", alt="Grafik zum Filtern passender Zeilen eines DataFrames", width=560)),
         mo.md("*Nur Zeilen mit True bleiben übrig.*"),
     ], gap=1)
     return
@@ -330,7 +330,7 @@ def _(mo):
 
     Die Wörter `and`, `or` und `not` funktionieren mit einer ganzen Series nicht.
     """),
-        mo.center(mo.image(src="public/03_subset_columns_rows.svg", alt="Grafik zur gemeinsamen Auswahl von Zeilen und Spalten", width=560)),
+        mo.center(mo.image(src=mo.notebook_dir() / "public/03_subset_columns_rows.svg", alt="Grafik zur gemeinsamen Auswahl von Zeilen und Spalten", width=560)),
         mo.md("*Zeilen filtern und Spalten wählen lassen sich verbinden.*"),
     ], gap=1)
     return

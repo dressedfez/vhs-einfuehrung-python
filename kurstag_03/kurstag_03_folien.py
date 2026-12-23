@@ -81,9 +81,8 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     from base64 import b64encode as _b64encode
-    from pathlib import Path as _Path
 
-    _logo_data = _b64encode(_Path("public/vhs-dresden-logo.png").read_bytes()).decode("ascii")
+    _logo_data = _b64encode((mo.notebook_dir() / "public/vhs-dresden-logo.png").read_bytes()).decode("ascii")
     _cover_html = """
     <style>
       .vhs-kursstart { box-sizing: border-box; display: block; min-height: 440px; padding: 2.2rem 2.5rem; overflow: hidden; position: relative; border: 1px solid #d7e3ef; border-left: 10px solid #082f5b; border-radius: 24px; background: radial-gradient(circle at 92% 8%, rgba(255, 184, 40, .22) 0 15%, transparent 15.5%), linear-gradient(125deg, #fbfdff 0%, #f0f5fb 58%, #e4eef7 100%); color: #102f51; font-family: system-ui, sans-serif; }

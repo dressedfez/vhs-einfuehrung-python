@@ -54,10 +54,9 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     from base64 import b64encode as _b64encode
-    from pathlib import Path as _Path
 
     _logo_data = _b64encode(
-        _Path("public/vhs-dresden-logo.png").read_bytes()
+        (mo.notebook_dir() / "public/vhs-dresden-logo.png").read_bytes()
     ).decode("ascii")
     _cover_html = """
     <style>
@@ -126,7 +125,7 @@ def _(mo):
 @app.cell
 def _(beispiel, mo, pd):
     verkauf = pd.read_excel(
-        "data/online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten"
+        mo.notebook_dir() / "data/online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten"
     )
     verkauf["Datum"] = pd.to_datetime(verkauf["Datum"])
     _ueberblick = mo.vstack(

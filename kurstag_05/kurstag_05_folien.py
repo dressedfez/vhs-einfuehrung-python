@@ -103,10 +103,9 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     from base64 import b64encode as _b64encode
-    from pathlib import Path as _Path
 
     _logo_data = _b64encode(
-        _Path("public/vhs-dresden-logo.png").read_bytes()
+        (mo.notebook_dir() / "public/vhs-dresden-logo.png").read_bytes()
     ).decode("ascii")
     _cover_html = """
     <style>
@@ -208,7 +207,7 @@ def _(mo):
 
     **Beispiel:** Welche Bestellungen aus Hamburg brachten mehr als 500 Euro Umsatz?
     """),
-        mo.center(mo.image(src="public/datenanalyse-ablauf.svg", alt="Ablauf einer Datenanalyse von der Datensammlung bis zur Kommunikation", width=460)),
+        mo.center(mo.image(src=mo.notebook_dir() / "public/datenanalyse-ablauf.svg", alt="Ablauf einer Datenanalyse von der Datensammlung bis zur Kommunikation", width=460)),
         mo.md("*Heute geht es um das Laden, Prüfen und Auswählen, in Kurstag 6 um das Bereinigen und Auswerten.*"),
     ], gap=1)
     return
@@ -226,8 +225,8 @@ def _(mo):
     Der Index kennzeichnet die Zeilen. Spaltennamen beschreiben, welche Information in jeder Spalte steht.
     """),
         mo.hstack([
-            mo.image(src="public/01_table_series.svg", alt="Schematische Darstellung einer Series als einzelne beschriftete Spalte", width=150),
-            mo.image(src="public/01_table_dataframe.svg", alt="Schematische Darstellung eines DataFrames mit Zeilen, Spalten und Index", width=300),
+            mo.image(src=mo.notebook_dir() / "public/01_table_series.svg", alt="Schematische Darstellung einer Series als einzelne beschriftete Spalte", width=150),
+            mo.image(src=mo.notebook_dir() / "public/01_table_dataframe.svg", alt="Schematische Darstellung eines DataFrames mit Zeilen, Spalten und Index", width=300),
         ], justify="center", gap=2),
         mo.md("*Links eine Series, rechts ein DataFrame aus mehreren Spalten.*"),
     ], gap=1)
@@ -278,8 +277,8 @@ def _(mo):
 
 
 @app.cell
-def _(beispiel, pd):
-    verkauf = pd.read_excel("online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten")
+def _(beispiel, mo, pd):
+    verkauf = pd.read_excel(mo.notebook_dir() / "online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten")
     beispiel(
         "Die Verkaufsdaten laden",
         "Jede Zeile ist eine Bestellung in einem Online-Shop. `head()` zeigt die ersten fünf Zeilen.",
@@ -345,7 +344,7 @@ def _(mo):
 
     Die äußeren Klammern wählen aus, die innere Liste nennt die Spalten.
     """),
-        mo.center(mo.image(src="public/03_subset_columns.svg", alt="Grafik zur Auswahl bestimmter Spalten eines DataFrames", width=620)),
+        mo.center(mo.image(src=mo.notebook_dir() / "public/03_subset_columns.svg", alt="Grafik zur Auswahl bestimmter Spalten eines DataFrames", width=620)),
         mo.md("*Die Auswahl behält alle Zeilen, aber nur bestimmte Spalten.*"),
     ], gap=1)
     return
@@ -450,7 +449,7 @@ def _(mo):
 
     Lies die Maske als Frage: „Ist der Umsatz dieser Bestellung größer als 500?“
     """),
-        mo.center(mo.image(src="public/03_subset_rows.svg", alt="Grafik zum Filtern passender Zeilen eines DataFrames", width=620)),
+        mo.center(mo.image(src=mo.notebook_dir() / "public/03_subset_rows.svg", alt="Grafik zum Filtern passender Zeilen eines DataFrames", width=620)),
         mo.md("*Nur Zeilen mit `True` bleiben übrig. Das kennst du von `filter` aus Kurstag 3.*"),
     ], gap=1)
     return
@@ -483,7 +482,7 @@ def _(mo):
 
     Die Wörter `and`, `or` und `not` funktionieren mit einer ganzen Series nicht.
     """),
-        mo.center(mo.image(src="public/03_subset_columns_rows.svg", alt="Grafik zur gemeinsamen Auswahl von Zeilen und Spalten", width=620)),
+        mo.center(mo.image(src=mo.notebook_dir() / "public/03_subset_columns_rows.svg", alt="Grafik zur gemeinsamen Auswahl von Zeilen und Spalten", width=620)),
         mo.md("*Zeilen filtern und Spalten wählen lassen sich verbinden.*"),
     ], gap=1)
     return

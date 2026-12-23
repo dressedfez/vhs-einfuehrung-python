@@ -91,9 +91,9 @@ def _(mo):
 
 
 @app.cell
-def _(pd):
+def _(mo, pd):
     df = pd.read_excel(
-        "data/online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten"
+        mo.notebook_dir() / "data/online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten"
     )
     df["Datum"] = pd.to_datetime(df["Datum"])
     df.head()

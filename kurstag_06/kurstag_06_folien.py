@@ -103,10 +103,9 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     from base64 import b64encode as _b64encode
-    from pathlib import Path as _Path
 
     _logo_data = _b64encode(
-        _Path("public/vhs-dresden-logo.png").read_bytes()
+        (mo.notebook_dir() / "public/vhs-dresden-logo.png").read_bytes()
     ).decode("ascii")
     _cover_html = """
     <style>
@@ -214,8 +213,8 @@ def _(mo):
 
 
 @app.cell
-def _(beispiel, pd):
-    verkauf = pd.read_excel("online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten")
+def _(beispiel, mo, pd):
+    verkauf = pd.read_excel(mo.notebook_dir() / "online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten")
     beispiel(
         "Fehlt etwas in den Verkaufsdaten?",
         "Nein: In keiner Spalte fehlt ein Wert. In der Praxis ist das selten, deshalb üben wir zuerst mit einer kleinen lückenhaften Tabelle.",
@@ -349,7 +348,7 @@ def _(mo):
 
     Mit `copy()` bleibt die geladene Tabelle unverändert.
     """),
-        mo.center(mo.image(src="public/05_newcolumn_1.svg", alt="Grafik zur Berechnung einer neuen Spalte aus einer vorhandenen", width=560)),
+        mo.center(mo.image(src=mo.notebook_dir() / "public/05_newcolumn_1.svg", alt="Grafik zur Berechnung einer neuen Spalte aus einer vorhandenen", width=560)),
         mo.md("*Aus einer vorhandenen Spalte entsteht eine neue.*"),
     ], gap=1)
     return
@@ -428,7 +427,7 @@ def _(mo):
     - `min()` und `max()` finden den kleinsten und größten Wert.
     - `count()` zählt vorhandene Werte.
     """),
-        mo.center(mo.image(src="public/06_aggregate.svg", alt="Grafik zur Zusammenfassung vieler Werte durch Aggregationen", width=600)),
+        mo.center(mo.image(src=mo.notebook_dir() / "public/06_aggregate.svg", alt="Grafik zur Zusammenfassung vieler Werte durch Aggregationen", width=600)),
         mo.md("*Viele Einzelwerte werden zu einer Kennzahl.*"),
     ], gap=1)
     return
@@ -497,7 +496,7 @@ def _(mo):
 
     `groupby(...).size()` liefert dieselben Anzahlen, sortiert nach dem Gruppennamen.
     """),
-        mo.center(mo.image(src="public/06_valuecounts.svg", alt="Grafik zum Zählen von Häufigkeiten mit value_counts", width=600)),
+        mo.center(mo.image(src=mo.notebook_dir() / "public/06_valuecounts.svg", alt="Grafik zum Zählen von Häufigkeiten mit value_counts", width=600)),
         mo.md("*Jeder Wert wird gezählt.*"),
     ], gap=1)
     return
@@ -556,7 +555,7 @@ def _(mo):
 
     Deshalb darf jede Kombination aus Zeile und Spalte **nur einmal** vorkommen.
     """),
-        mo.center(mo.image(src="public/07_pivot.svg", alt="Grafik zum Umstellen einer Tabelle mit pivot", width=620)),
+        mo.center(mo.image(src=mo.notebook_dir() / "public/07_pivot.svg", alt="Grafik zum Umstellen einer Tabelle mit pivot", width=620)),
         mo.md("*Aus einer langen wird eine breite Tabelle.*"),
     ], gap=1)
     return
@@ -608,7 +607,7 @@ def _(mo):
 
     `fill_value=0` füllt Kombinationen, die nicht vorkommen.
     """),
-        mo.center(mo.image(src="public/07_pivot_table.svg", alt="Grafik zur Zusammenfassung mit pivot_table", width=600)),
+        mo.center(mo.image(src=mo.notebook_dir() / "public/07_pivot_table.svg", alt="Grafik zur Zusammenfassung mit pivot_table", width=600)),
         mo.md("*Mehrere Werte je Kombination werden zu einem zusammengefasst.*"),
     ], gap=1)
     return

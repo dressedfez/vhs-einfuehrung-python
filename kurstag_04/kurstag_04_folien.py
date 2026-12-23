@@ -81,9 +81,8 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     from base64 import b64encode as _b64encode
-    from pathlib import Path as _Path
 
-    _logo_data = _b64encode(_Path("public/vhs-dresden-logo.png").read_bytes()).decode("ascii")
+    _logo_data = _b64encode((mo.notebook_dir() / "public/vhs-dresden-logo.png").read_bytes()).decode("ascii")
     _cover_html = """
     <style>
       .vhs-kursstart { box-sizing: border-box; display: block; min-height: 440px; padding: 2.2rem 2.5rem; overflow: hidden; position: relative; border: 1px solid #d7e3ef; border-left: 10px solid #082f5b; border-radius: 24px; background: radial-gradient(circle at 92% 8%, rgba(255, 184, 40, .22) 0 15%, transparent 15.5%), linear-gradient(125deg, #fbfdff 0%, #f0f5fb 58%, #e4eef7 100%); color: #102f51; font-family: system-ui, sans-serif; }
@@ -215,7 +214,7 @@ def _(mo):
     `__init__` richtet eine neue Instanz ein. `self` bezeichnet genau diese Instanz.
     """),
         mo.center(mo.image(
-            src="public/KlassendiagrammKurs.png",
+            src=mo.notebook_dir() / "public/KlassendiagrammKurs.png",
             alt="UML-Klassendiagramm der Klasse Kurs mit den Attributen titel und plaetze und den Methoden __init__ und beschreibung, darunter das Objekt python_kurs als Instanz",
             width=560,
         )),
@@ -282,7 +281,7 @@ def _(mo):
 
     - `name`: öffentlich verwendbar
     - `_name`: Konvention für ein internes Detail
-    - `__name`: Namensumformung; kein verlässlicher Schutz vor Zugriff
+    - `__name`: Python benennt das Attribut intern um. Das erschwert den Zugriff von außen, verhindert ihn aber nicht.
 
     Ein Unterstrich ist ein Hinweis an andere Programmierende. Verwende ein internes Attribut nur, wenn es für die Aufgabe nötig ist.
     """)
@@ -343,27 +342,21 @@ def _(loesung):
 
 @app.cell
 def _(beispiel):
-    class Person:
+    class _Person:
         def __init__(self, name):
             self.name = name
 
-        def beschreibung(self):
-            return f"Person: {self.name}"
-
-    class _Student(Person):
+    class _Student(_Person):
         def __init__(self, name, matrikelnummer):
             super().__init__(name)
             self.matrikelnummer = matrikelnummer
 
-        def beschreibung(self):
-            return f"Student: {self.name} (Nr. {self.matrikelnummer})"
-
     _student = _Student("Mara", 47)
     beispiel(
-        "Vererbung und `super()`",
+        "Vererbung und super()",
         "`Student` erbt von `Person`. `super().__init__` übernimmt das Einrichten des gemeinsamen Attributs `name`.",
-        'class Student(Person):\n    def __init__(self, name, matrikelnummer):\n        super().__init__(name)\n        self.matrikelnummer = matrikelnummer',
-        _student.beschreibung(),
+        'class Person:\n    def __init__(self, name):\n        self.name = name\n\nclass Student(Person):\n    def __init__(self, name, matrikelnummer):\n        super().__init__(name)\n        self.matrikelnummer = matrikelnummer\nstudent = Student("Mara", 47)\nf"Student: {student.name} (Nr. {student.matrikelnummer})"',
+        f"Student: {_student.name} (Nr. {_student.matrikelnummer})",
     )
     return
 
@@ -541,7 +534,7 @@ def _(mo):
     Vererbung teilt gemeinsames Verhalten. Komposition verbindet eigenständige Objekte und kann Aufgaben an sie weitergeben.
     """),
         mo.center(mo.image(
-            src="public/KlassendiagrammVererbung.png",
+            src=mo.notebook_dir() / "public/KlassendiagrammVererbung.png",
             alt="UML-Klassendiagramm: Student und Dozent erben von Person und überschreiben beschreibung; ein Kurs hat einen Dozenten als Kursleitung",
             width=760,
         )),

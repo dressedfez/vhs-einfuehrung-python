@@ -121,8 +121,8 @@ def _():
 
 
 @app.cell
-def _(pd):
-    verkauf = pd.read_excel("online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten")
+def _(mo, pd):
+    verkauf = pd.read_excel(mo.notebook_dir() / "online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten")
     verkauf.head()
     return (verkauf,)
 
@@ -265,8 +265,8 @@ def _(mo):
     Links steht der neue Spaltenname, rechts der Ausdruck. Pandas rechnet ihn für alle Zeilen aus, ohne `for`-Schleife. Mit `copy()` oder `assign` bleibt die geladene Tabelle unverändert.
     """),
         mo.hstack([
-            mo.image(src="public/05_newcolumn_1.svg", alt="Grafik zur Berechnung einer neuen Spalte aus einer vorhandenen", width=420),
-            mo.image(src="public/05_newcolumn_2.svg", alt="Grafik zur Berechnung einer neuen Spalte aus mehreren vorhandenen", width=420),
+            mo.image(src=mo.notebook_dir() / "public/05_newcolumn_1.svg", alt="Grafik zur Berechnung einer neuen Spalte aus einer vorhandenen", width=420),
+            mo.image(src=mo.notebook_dir() / "public/05_newcolumn_2.svg", alt="Grafik zur Berechnung einer neuen Spalte aus mehreren vorhandenen", width=420),
         ], justify="center", gap=2),
         mo.md("*Eine neue Spalte kann aus einer oder mehreren Spalten entstehen.*"),
     ], gap=1)
@@ -348,7 +348,7 @@ def _(mo):
 
     `sum`, `mean`, `min`, `max` und `count` machen aus vielen Werten eine Kennzahl. `agg` berechnet mehrere auf einmal.
     """),
-        mo.center(mo.image(src="public/06_aggregate.svg", alt="Grafik zur Zusammenfassung vieler Werte durch Aggregationen", width=520)),
+        mo.center(mo.image(src=mo.notebook_dir() / "public/06_aggregate.svg", alt="Grafik zur Zusammenfassung vieler Werte durch Aggregationen", width=520)),
         mo.md("*Viele Einzelwerte werden zu einer Kennzahl.*"),
     ], gap=1)
     return
@@ -398,7 +398,7 @@ def _(mo):
 
     `value_counts()` zählt, wie oft jeder Wert in einer Spalte vorkommt, und sortiert von häufig nach selten. `groupby(...).size()` liefert dieselben Anzahlen, sortiert nach dem Gruppennamen.
     """),
-        mo.center(mo.image(src="public/06_valuecounts.svg", alt="Grafik zum Zählen von Häufigkeiten mit value_counts", width=520)),
+        mo.center(mo.image(src=mo.notebook_dir() / "public/06_valuecounts.svg", alt="Grafik zum Zählen von Häufigkeiten mit value_counts", width=520)),
         mo.md("*Jeder Wert wird gezählt.*"),
     ], gap=1)
     return
@@ -464,8 +464,8 @@ def _(mo):
     - `pivot_table` fasst mehrere Werte je Kombination mit `aggfunc` zusammen. `fill_value=0` füllt Kombinationen, die nicht vorkommen.
     """),
         mo.hstack([
-            mo.image(src="public/07_pivot.svg", alt="Grafik zum Umstellen einer Tabelle mit pivot", width=420),
-            mo.image(src="public/07_pivot_table.svg", alt="Grafik zur Zusammenfassung mit pivot_table", width=420),
+            mo.image(src=mo.notebook_dir() / "public/07_pivot.svg", alt="Grafik zum Umstellen einer Tabelle mit pivot", width=420),
+            mo.image(src=mo.notebook_dir() / "public/07_pivot_table.svg", alt="Grafik zur Zusammenfassung mit pivot_table", width=420),
         ], justify="center", gap=2),
         mo.md("*Links wird nur umgestellt, rechts zusätzlich zusammengefasst.*"),
     ], gap=1)
