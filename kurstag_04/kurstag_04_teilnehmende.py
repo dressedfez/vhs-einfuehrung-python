@@ -39,7 +39,7 @@ def _(mo):
             kind="warn",
         )
 
-    def uebung_kopf(nummer, titel, art="uebung", gesamt=2):
+    def uebung_kopf(nummer, titel, art="uebung", gesamt=3):
         """Farbiger Kopf mit Linien, damit Übungen und Lösungen sofort auffallen."""
         farbe, hintergrund = ("#237a3b", "#eef8f0") if art == "loesung" else ("#ed6a32", "#fff4ec")
         marke = {
@@ -60,14 +60,14 @@ def _(mo):
     return pruefhinweis, uebung_kopf
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(mo):
     mo.md("""
     # Kurstag 4 · Mein Python-Arbeitsheft
 
     **Klassen · Vererbung · Module**
 
-    Dieses Arbeitsheft begleitet die Folien. Lies die kurzen Erklärungen, führe die Beispiele aus und bearbeite die zwei Übungen. Die Musterlösungen werden im Unterricht besprochen und stehen in der Folienpräsentation.
+    Dieses Arbeitsheft begleitet die Folien. Lies die kurzen Erklärungen, führe die Beispiele aus und bearbeite die drei Übungen. Die Musterlösungen werden im Unterricht besprochen und stehen in der Folienpräsentation.
 
     ## So arbeitest du mit dem Notebook
 
@@ -87,7 +87,7 @@ def _(mo):
     mo.md("""
     ## Unser Weg heute
 
-    In Kurstag 3 hast du Funktionen geschrieben. Heute bündelst du Daten und passende Funktionen in eigenen **Klassen**, nutzt **Vererbung**, **Polymorphismus** und **Komposition** und verteilst Code auf **Module und Packages**. Tiefe Vererbungsbeispiele sind Zusatzstoff.
+    In Kurstag 3 hast du Funktionen geschrieben. Heute bündelst du Daten und passende Funktionen in eigenen **Klassen**, nutzt **Vererbung**, **Polymorphismus** und **Komposition** und verteilst Code auf **Module und Packages**. Zum Schluss liest du **Fehlermeldungen** und behebst Fehler selbst. Tiefe Vererbungsbeispiele sind Zusatzstoff.
     """)
     return
 
@@ -109,8 +109,9 @@ def _(mo):
     `__init__` richtet eine neue Instanz ein. `self` bezeichnet die Instanz, mit der gerade gearbeitet wird.
     """),
         mo.center(mo.image(
-            src="public/Klassendiagramm.png",
-            alt="UML-Diagramm einer Klasse Buchstabe mit Eigenschaften und Methoden",
+            src="public/KlassendiagrammKurs.png",
+            alt="UML-Klassendiagramm der Klasse Kurs mit den Attributen titel und plaetze und den Methoden __init__ und beschreibung, darunter das Objekt python_kurs als Instanz",
+            width=560,
         )),
     ], gap=1)
     return
@@ -268,10 +269,10 @@ def _(mo):
     """),
         mo.center(mo.image(
             src="public/KlassendiagrammVererbung.png",
-            alt="UML-Diagramm mit Vererbung von Student und Professor zu Person sowie einer Adresse als Bestandteil",
-            width=640,
+            alt="UML-Klassendiagramm: Student und Dozent erben von Person und überschreiben beschreibung; ein Kurs hat einen Dozenten als Kursleitung",
+            width=760,
         )),
-        mo.md("*Links: Student und Professor sind Personen. Rechts: Eine Person lebt in einer Adresse — eine Hat-ein-Beziehung.*"),
+        mo.md("*Links: Student und Dozent sind Personen und überschreiben `beschreibung()` (Vererbung). Rechts: Ein Kurs hat einen Dozenten als Kursleitung (Komposition).*"),
     ], gap=1)
     return
 
@@ -491,6 +492,108 @@ def _():
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
+    ## Fehlermeldungen lesen
+
+    Eine Fehlermeldung heißt in Python **Traceback**. In marimo steht sie rot unter der Zelle. Lies sie **von unten nach oben**:
+
+    ```text
+    Traceback (most recent call last):
+      File "kursprogramm.py", line 9, in <module>
+        konto.einzahlen(50)
+    TypeError: Konto.einzahlen() takes 1 positional argument but 2 were given
+    ```
+
+    1. **Letzte Zeile:** Fehlerart und Nachricht, hier `TypeError`.
+    2. **Darüber:** die Zeile, in der der Fehler auftrat.
+    3. **Weiter oben:** von wo diese Stelle aufgerufen wurde.
+
+    Bei mehreren roten Zellen mit der **ersten** beginnen: Die anderen hängen oft nur von ihr ab.
+
+    | Fehlerart | Bedeutung | Häufige Ursache |
+    | --- | --- | --- |
+    | `NameError` | Name ist unbekannt | Tippfehler, Zelle noch nicht ausgeführt |
+    | `AttributeError` | Objekt hat dieses Attribut nicht | Tippfehler, `self.` vergessen |
+    | `TypeError` | Aufruf passt nicht zur Funktion | `self` in der Methode vergessen, Argument fehlt |
+    | `ModuleNotFoundError` | Modul nicht gefunden | Tippfehler, falscher Ordner |
+    | `ImportError` | Name fehlt im Modul | Name nicht in `__init__.py` angeboten |
+    """)
+    return
+
+
+@app.cell
+def _():
+    import traceback
+
+    class _Kurs:
+        def __init__(self, titel):
+            self.titel = titel
+
+    try:
+        _meldung = f"Kein Fehler: {_Kurs('Python').tittel}"
+    except AttributeError as _fehler:
+        _meldung = traceback.format_exception_only(_fehler)[-1].strip()
+    _meldung
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    Die Zelle oben fängt den Fehler mit `try` und `except` ab und zeigt nur die Meldung. Ändere `tittel` in `titel`: Dann gibt es keinen Fehler mehr. Python hat den richtigen Namen schon vorgeschlagen: `Did you mean: 'titel'?`
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(3, "Fehler finden"),
+        mo.md("""
+    Die Klasse `Konto` enthält **zwei Fehler**. Die Zelle darunter ist deshalb zuerst rot. Das ist Absicht.
+
+    1. Lies die letzte Zeile der Fehlermeldung: Welche Fehlerart ist es, welcher Name wird genannt?
+    2. Behebe den Fehler und führe die Zelle erneut aus.
+    3. Lies die nächste Meldung und behebe auch diesen Fehler.
+
+    Am Ende soll `konto_antwort` den Wert `('Mara', 50)` haben. Solange die Zelle rot ist, wartet die Rückmeldung darunter.
+
+    **Vertiefung:** Erzeuge absichtlich einen `NameError`, indem du `konto` falsch schreibst. Lies die Meldung und mache die Änderung rückgängig.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _():
+    class Konto:
+        def __init__(self, inhaber, stand=0):
+            self.inhaber = inhaber
+            self.stand = stand
+
+        def einzahlen(betrag):
+            self.stand = self.stand + betrag
+            return self.stand
+
+    konto = Konto("Mara")
+    konto.einzahlen(50)
+    konto_antwort = (konto.inhaber, konto.kontostand)
+    konto_antwort
+    return (konto_antwort,)
+
+
+@app.cell(hide_code=True)
+def _(konto_antwort, pruefhinweis):
+    pruefhinweis(
+        konto_antwort == ("Mara", 50),
+        "Übung 3 · Fehler finden",
+        "Beide Fehler sind behoben, wenn die Zelle ohne Meldung durchläuft und `('Mara', 50)` zeigt. Tipp: Eine Methode braucht `self` als ersten Parameter; das Attribut heißt so, wie es in `__init__` angelegt wurde.",
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
     ## Das nehme ich mit
 
     - Klassen verbinden benannte Daten mit passendem Verhalten.
@@ -498,6 +601,7 @@ def _(mo):
     - Vererbung bedeutet „ist ein“, Komposition bedeutet „hat ein“.
     - Duck Typing nutzt gemeinsames Verhalten, auch wenn Objekte nicht dieselbe Klasse haben.
     - Module und Packages halten Python-Code übersichtlich.
+    - Fehlermeldungen von unten lesen: Fehlerart, Nachricht, dann die genannte Zeile.
 
     **Rückblick:** Welches Beispiel möchtest du noch einmal selbst verändern?
     """)

@@ -42,7 +42,7 @@ def _(mo):
             f"```text\n{ausgabe}\n```"
         )
 
-    def uebung_kopf(nummer, titel, art="uebung", gesamt=2):
+    def uebung_kopf(nummer, titel, art="uebung", gesamt=3):
         """Farbiger Kopf mit Linien, damit Übungen und Lösungen sofort auffallen."""
         farbe, hintergrund = ("#237a3b", "#eef8f0") if art == "loesung" else ("#ed6a32", "#fff4ec")
         marke = {
@@ -128,7 +128,7 @@ def _(mo):
 
     In Kurstag 3 haben wir Funktionen geschrieben. Heute bündeln wir Daten und passende Funktionen in **Klassen**.
 
-    Danach: Vererbung, Polymorphismus und Komposition, zum Schluss **Module und Packages**. Tiefe Vererbungsbeispiele sind Zusatzstoff.
+    Danach: Vererbung, Polymorphismus und Komposition, dann **Module und Packages**. Zum Schluss lernen wir, **Fehlermeldungen zu lesen**. Tiefe Vererbungsbeispiele sind Zusatzstoff.
     """)
     return
 
@@ -215,8 +215,9 @@ def _(mo):
     `__init__` richtet eine neue Instanz ein. `self` bezeichnet genau diese Instanz.
     """),
         mo.center(mo.image(
-            src="public/Klassendiagramm.png",
-            alt="UML-Diagramm einer Klasse Buchstabe mit Eigenschaften und Methoden",
+            src="public/KlassendiagrammKurs.png",
+            alt="UML-Klassendiagramm der Klasse Kurs mit den Attributen titel und plaetze und den Methoden __init__ und beschreibung, darunter das Objekt python_kurs als Instanz",
+            width=560,
         )),
     ], gap=1)
     return
@@ -541,10 +542,10 @@ def _(mo):
     """),
         mo.center(mo.image(
             src="public/KlassendiagrammVererbung.png",
-            alt="UML-Diagramm mit Vererbung von Student und Professor zu Person sowie einer Adresse als Bestandteil",
-            width=640,
+            alt="UML-Klassendiagramm: Student und Dozent erben von Person und überschreiben beschreibung; ein Kurs hat einen Dozenten als Kursleitung",
+            width=760,
         )),
-        mo.md("*Links: Student und Professor sind Personen. Rechts: Eine Person lebt in einer Adresse — eine Hat-ein-Beziehung.*"),
+        mo.md("*Links: Student und Dozent sind Personen und überschreiben `beschreibung()` (Vererbung). Rechts: Ein Kurs hat einen Dozenten als Kursleitung (Komposition).*"),
     ], gap=1)
     return
 
@@ -661,12 +662,147 @@ def _(beispiel):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
+    ## Fehlermeldungen lesen
+
+    Eine Fehlermeldung heißt in Python **Traceback**. Lies sie **von unten nach oben**:
+
+    ```text
+    Traceback (most recent call last):
+      File "kursprogramm.py", line 9, in <module>
+        konto.einzahlen(50)
+    TypeError: Konto.einzahlen() takes 1 positional argument but 2 were given
+    ```
+
+    1. **Letzte Zeile:** Fehlerart und Nachricht, hier `TypeError`.
+    2. **Darüber:** die Zeile, in der der Fehler auftrat.
+    3. **Weiter oben:** von wo diese Stelle aufgerufen wurde.
+
+    In marimo steht die Meldung rot unter der Zelle. Bei mehreren roten Zellen mit der **ersten** beginnen.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Typische Fehlerarten bei Klassen und Modulen
+
+    | Fehlerart | Bedeutung | Häufige Ursache |
+    | --- | --- | --- |
+    | `NameError` | Name ist unbekannt | Tippfehler, Zelle noch nicht ausgeführt |
+    | `AttributeError` | Objekt hat dieses Attribut nicht | Tippfehler, `self.` vergessen |
+    | `TypeError` | Aufruf passt nicht zur Funktion | `self` in der Methode vergessen, Argument fehlt |
+    | `ModuleNotFoundError` | Modul nicht gefunden | Tippfehler, falscher Ordner |
+    | `ImportError` | Name fehlt im Modul | Name nicht in `__init__.py` angeboten |
+
+    Die Nachricht nennt oft schon den Namen, der nicht passt. Manchmal macht Python einen Vorschlag: `Did you mean …?`
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    import traceback as _traceback
+
+    def fehlerbeispiel(titel, erklaerung, code):
+        """Führt fehlerhaften Beispielcode aus und zeigt die letzte Zeile der Fehlermeldung."""
+        try:
+            exec(code, {})
+            meldung = "Kein Fehler"
+        except Exception as _fehler:  # noqa: BLE001
+            meldung = _traceback.format_exception_only(_fehler)[-1].strip()
+        return mo.md(
+            f"## {titel}\n\n"
+            f"{erklaerung}\n\n"
+            f"**Python-Code**\n\n"
+            f"```python\n{code}\n```\n\n"
+            f"**Fehlermeldung**\n\n"
+            f"```text\n{meldung}\n```"
+        )
+
+    return (fehlerbeispiel,)
+
+
+@app.cell(hide_code=True)
+def _(fehlerbeispiel):
+    fehlerbeispiel(
+        "AttributeError · Tippfehler im Attribut",
+        "Das Objekt hat kein Attribut `tittel`. Python schlägt den ähnlichen Namen `titel` vor.",
+        'class Kurs:\n    def __init__(self, titel):\n        self.titel = titel\n\nkurs = Kurs("Python")\nkurs.tittel',
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(fehlerbeispiel):
+    fehlerbeispiel(
+        "TypeError · self vergessen",
+        "Beim Aufruf `kurs.beschreibung()` übergibt Python das Objekt automatisch als erstes Argument. Ohne `self` in der Definition passt die Anzahl nicht.",
+        'class Kurs:\n    def beschreibung():\n        return "Python-Kurs"\n\nkurs = Kurs()\nkurs.beschreibung()',
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(fehlerbeispiel):
+    fehlerbeispiel(
+        "ModuleNotFoundError · Modul nicht gefunden",
+        "Python sucht ein Modul mit genau diesem Namen. Prüfe die Schreibweise und ob das Notebook im Ordner `kurstag_04` gestartet wurde.",
+        "import kursverwaltng",
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(3, "Fehler finden", "jetzt"),
+        mo.md("""
+    Die Klasse `Konto` enthält **zwei Fehler**. Die Zelle im Arbeitsheft ist deshalb zuerst rot.
+
+    - Lies die letzte Zeile der Meldung: Welche Fehlerart ist es, welcher Name wird genannt?
+    - Behebe den Fehler, führe die Zelle erneut aus und lies die nächste Meldung.
+    - Am Ende soll `konto_antwort` den Wert `('Mara', 50)` haben.
+
+    **Jetzt im Arbeitsheft:** Abschnitt „Übung 3“ bearbeiten, ca. 10 Minuten. Die Rückmeldung unter der Zelle zeigt, ob es stimmt.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _(loesung):
+    class _Konto:
+        def __init__(self, inhaber, stand=0):
+            self.inhaber = inhaber
+            self.stand = stand
+
+        def einzahlen(self, betrag):
+            self.stand = self.stand + betrag
+            return self.stand
+
+    _konto = _Konto("Mara")
+    _konto.einzahlen(50)
+    loesung(
+        3,
+        "Fehler finden",
+        "Erst meldet Python `TypeError: Konto.einzahlen() takes 1 positional argument but 2 were given`: In der Methode fehlt `self`. Danach meldet es `AttributeError: 'Konto' object has no attribute 'kontostand'`: Das Attribut heißt `stand`.",
+        'class Konto:\n    def __init__(self, inhaber, stand=0):\n        self.inhaber = inhaber\n        self.stand = stand\n\n    def einzahlen(self, betrag):\n        self.stand = self.stand + betrag\n        return self.stand\n\nkonto = Konto("Mara")\nkonto.einzahlen(50)\nkonto_antwort = (konto.inhaber, konto.stand)',
+        (_konto.inhaber, _konto.stand),
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
     ## Das nehmen wir mit
 
     - Klassen verbinden benannte Daten mit Verhalten.
     - Methoden können den Zustand eines Objekts verändern.
     - Vererbung beschreibt „ist ein“, Komposition beschreibt „hat ein“.
     - Module und Packages halten zusammengehörigen Code in übersichtlichen Dateien.
+    - Fehlermeldungen von unten lesen: Fehlerart, Nachricht, dann die genannte Zeile.
 
     **Rückblick:** Welche Struktur hilft dir, den nächsten Python-Code verständlicher zu machen?
     """)
