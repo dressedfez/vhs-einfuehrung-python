@@ -2,16 +2,16 @@
 # requires-python = ">=3.13"
 # dependencies = [
 #     "marimo",
-#     "matplotlib",
-#     "openpyxl",
-#     "pandas",
-#     "plotly",
-#     "seaborn",
+#     "matplotlib==3.10.8",
+#     "openpyxl==3.1.5",
+#     "pandas==2.3.3",
+#     "plotly==6.5.0",
+#     "seaborn==0.13.2",
 # ]
 # ///
 
 # Zellenausdrücke und Rückgaben gehören zum marimo-Notebook-Format.
-# ruff: noqa: B018
+# ruff: noqa: B018, PLR1711, UP003
 
 import marimo
 
@@ -22,17 +22,11 @@ app = marimo.App(width="medium")
 @app.cell(hide_code=True)
 def _():
     import marimo as mo
-
     return (mo,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    import matplotlib.pyplot as plt
-    import pandas as pd
-    import plotly.express as px
-    import seaborn as sns
-
     def pruefhinweis(status, aufgabe, hinweis):
         if status is None:
             return mo.callout(
@@ -49,7 +43,24 @@ def _(mo):
             kind="warn",
         )
 
-    return pd, plt, pruefhinweis, px, sns
+    def uebung_kopf(nummer, titel, art="uebung", gesamt=4):
+        """Farbiger Kopf mit Linien, damit Übungen und Lösungen sofort auffallen."""
+        farbe, hintergrund = ("#237a3b", "#eef8f0") if art == "loesung" else ("#ed6a32", "#fff4ec")
+        marke = {
+            "uebung": f"Übung {nummer} von {gesamt}",
+            "jetzt": f"Jetzt Übung {nummer} von {gesamt} · im Arbeitsheft",
+            "loesung": f"Lösung · Übung {nummer}",
+        }[art]
+        return mo.Html(
+            f'<div style="border-top:6px solid {farbe};border-bottom:2px solid {farbe};'
+            f'background:{hintergrund};padding:.7rem 1rem;margin:0 0 .6rem;text-align:left">'
+            f'<span style="display:inline-block;background:{farbe};color:#fff;font-weight:800;'
+            f'font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;padding:.15rem .6rem;'
+            f'border-radius:4px">{marke}</span>'
+            f'<div style="margin:.35rem 0 0;color:#082f5b;font-size:1.6rem;font-weight:700;'
+            f'line-height:1.2">{titel}</div></div>'
+        )
+    return pruefhinweis, uebung_kopf
 
 
 @app.cell(hide_code=True)
@@ -57,19 +68,19 @@ def _(mo):
     mo.md("""
     # Kurstag 7 · Mein Arbeitsheft zur Datenvisualisierung
 
-    **Aus Tabellen werden Diagramme**
+    **Frage · Diagramm · Aussage**
 
-    Dieses Arbeitsheft begleitet die Folien. Arbeite erst die Beispiele durch und bearbeite anschließend die vier Basisübungen.
+    Dieses Arbeitsheft begleitet die Folien. Lies die kurzen Erklärungen, führe die Beispiele aus und bearbeite die vier Übungen. Die Musterlösungen werden im Unterricht besprochen und stehen in der Folienpräsentation.
 
     ## So arbeitest du mit dem Notebook
 
-    - Im Ordner `kurstag_07` starten: `uvx marimo edit kurstag_07_teilnehmende.py`.
-    - Codezellen mit **Shift+Enter** ausführen.
-    - Ersetze in jeder Übungszelle `None` durch deinen eigenen Ausdruck.
-    - **Neutral:** Aufgabe noch offen · **Orange:** Ergebnis prüfen · **Grün:** Rückmeldung bestanden.
-    - Auswahlfelder und das dazugehörige Diagramm werden gemeinsam auf derselben Notebook-Seite angezeigt.
+    - Im Ordner `kurstag_07` starten: `uvx marimo edit --sandbox kurstag_07_teilnehmende.py`. `--sandbox` installiert die benötigten Pakete automatisch mit.
+    - Eine Codezelle mit **Shift+Enter** ausführen.
+    - Erst überlegen, wie das Diagramm aussehen müsste, dann ausführen und vergleichen.
+    - **Neutral:** Aufgabe noch offen · **Orange:** Hinweis beachten · **Grün:** Prüfung bestanden.
+    - Die vorgegebenen Namen in den Übungszellen beibehalten, damit die Rückmeldung sie findet.
 
-    Die Beispieldaten stammen aus `data/online_shop_verkaufsdaten.xlsx`.
+    Zu zweit: Eine Person tippt, die andere erklärt. Regelmäßig wechseln. Deine Änderungen werden in dieser Datei gespeichert; für einen frischen Start vorher eine Kopie anlegen. Die Excel-Datei wird nur gelesen.
     """)
     return
 
@@ -77,63 +88,131 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Diagrammtyp und Frage
+    ## Unser Weg heute
 
-    - Ein **Liniendiagramm** zeigt einen Verlauf über die Zeit.
-    - Ein **Balkendiagramm** vergleicht Gruppen.
-    - Ein **Histogramm** zeigt die Häufigkeit von Zahlenwerten.
-    - Ein **Boxplot** vergleicht Werteverteilungen.
-    - Ein **Streudiagramm** zeigt die Beziehung zweier Zahlen.
+    Zuerst stellen wir eine Frage, dann wählen wir das passende Diagramm. Wir zeichnen Linien, Balken, Verteilungen und Punktwolken und machen Diagramme zum Schluss interaktiv.
 
-    Die Grafik soll zu der Frage passen, die wir beantworten möchten.
+    **Leitfrage:** Welches Diagramm zeigt die Antwort auf meine Frage?
+
+    **Nächstes Mal in Kurstag 8:** Ein Modell lernt aus Beispielen.
     """)
     return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Kurz zurück zu Kurstag 6
+
+    ```python
+    verkauf.groupby("Region")["Umsatz"].sum()     # Summe je Gruppe
+    verkauf["Zahlungsmethode"].value_counts()     # Häufigkeiten zählen
+    verkauf.assign(Neu=verkauf["Preis"] * 2)      # Kopie mit neuer Spalte
+    ```
+
+    Heute zeichnen wir solche Ergebnisse. Fast immer gilt: **erst zusammenfassen, dann zeichnen.**
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Die Frage bestimmt das Diagramm
+
+    | Frage | Diagramm | Beispiel |
+    | --- | --- | --- |
+    | Wie verändert sich etwas? | Linie | Umsatz je Monat |
+    | Welche Gruppe hat mehr? | Balken | Umsatz je Region |
+    | Wie verteilen sich die Werte? | Histogramm, Boxplot | Umsatz je Bestellung |
+    | Hängen zwei Zahlen zusammen? | Streudiagramm | Preis und Menge |
+    """)
+    return
+
+
+@app.cell
+def _():
+    import matplotlib.pyplot as plt
+    import pandas as pd
+    import plotly.express as px
+    import seaborn as sns
+
+    # Einheitliche Größe, Beschriftungen passen immer ins Bild
+    plt.rc("figure", figsize=(5, 3.6))
+    plt.rc("figure.constrained_layout", use=True)
+    return pd, plt, px, sns
 
 
 @app.cell
 def _(mo, pd):
-    df = pd.read_excel(
+    verkauf = pd.read_excel(
         mo.notebook_dir() / "data/online_shop_verkaufsdaten.xlsx", sheet_name="Verkaufsdaten"
     )
-    df["Datum"] = pd.to_datetime(df["Datum"])
-    df.head()
-    return (df,)
+    verkauf["Datum"] = pd.to_datetime(verkauf["Datum"])
+    verkauf.head()
+    return (verkauf,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Matplotlib mit Figure und Axes
+    ## Ein erster Blick auf die Verkaufsdaten
 
-    - Eine **Figure** enthält die gesamte Abbildung.
-    - Eine **Axes** ist ein Zeichenbereich mit Daten und Beschriftungen.
-    - `plt.subplots()` erstellt beides.
-
-    ```python
-    fig, ax = plt.subplots()
-    ax.plot(x, y)
-    ax.set(title="Titel", xlabel="x-Achse", ylabel="y-Achse")
-    ```
-
-    Achsentitel und Einheiten gehören zur Erklärung der Grafik.
+    Jeder Punkt ist eine Bestellung. Pandas zeichnet die ganze Tabelle mit einem Befehl. **Beobachte:** Was fällt sofort auf? Was lässt sich so kaum erkennen?
     """)
     return
 
 
 @app.cell
-def _(df, plt):
-    _monat = (
-        df.assign(Monat=df["Datum"].dt.to_period("M").astype(str))
-        .groupby("Monat", as_index=False)["Umsatz"]
-        .sum()
+def _(verkauf):
+    verkauf.plot(
+        kind="scatter",
+        x="Datum",
+        y="Umsatz",
+        alpha=0.5,
+        rot=45,
+        title="Alle Bestellungen im Jahr 2024",
+        xlabel="Datum",
+        ylabel="Umsatz in Euro",
     )
-    _fig, _ax = plt.subplots(figsize=(8, 3.6), layout="constrained")
-    _ax.plot(_monat["Monat"], _monat["Umsatz"], marker="o")
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Figure und Axes
+
+    `plt.subplots()` liefert zwei Dinge, die wir meist `fig` und `ax` nennen:
+
+    - **`fig`** (Figure) ist das ganze Bild. Wir zeigen es am Ende der Zelle an.
+    - **`ax`** (Axes) ist die Zeichenfläche mit x- und y-Achse. Mit `ax` zeichnen und beschriften wir.
+
+    ```python
+    fig, ax = plt.subplots()   # leeres Bild mit einer Zeichenfläche
+    ax.plot(x_werte, y_werte)  # zeichnen
+    ax.set(title="...")        # beschriften
+    fig                        # anzeigen
+    ```
+
+    **Warum steht in den Beispielen `_fig` und `_ax`?** In marimo darf jeder Name nur in einer Zelle vergeben werden. Mit einem Unterstrich am Anfang gilt der Name nur in seiner Zelle und darf in der nächsten wieder vorkommen.
+    """)
+    return
+
+
+@app.cell
+def _(plt):
+    _tage = ["Mo", "Di", "Mi", "Do"]
+    _werte = [3, 5, 4, 7]
+
+    _fig, _ax = plt.subplots()
+    _ax.plot(_tage, _werte, marker="o")
     _ax.set(
-        title="Monatlicher Umsatz", xlabel="Monat", ylabel="Umsatz in Euro"
+        title="Bestellungen pro Tag",
+        xlabel="Wochentag",
+        ylabel="Anzahl Bestellungen",
+        ylim=(0, 8),
     )
-    _ax.tick_params(axis="x", rotation=45)
-    _ax.grid(axis="y", alpha=0.3)
     _fig
     return
 
@@ -141,121 +220,362 @@ def _(df, plt):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Balkendiagramm nach Region
+    ## Umsatz im Jahresverlauf
 
-    Gruppiere die Tabelle zunächst nach Region. Danach zeichnest du je Region einen Balken. `sort_values()` kann die Balken nach Umsatz ordnen.
-
-    ```python
-    umsatz_region = df.groupby("Region")["Umsatz"].sum()
-    umsatz_region.sort_values().plot(kind="barh")
-    ```
-
-    Bei Balkendiagrammen sollte die Zahlenachse gewöhnlich bei null beginnen.
+    Erst zusammenfassen, dann zeichnen: `dt.month` holt den Monat aus dem Datum, `groupby` addiert die Umsätze je Monat.
     """)
     return
 
 
 @app.cell
-def _(df, plt):
-    _region = df.groupby("Region")["Umsatz"].sum().sort_values()
-    _fig_region, _ax_region = plt.subplots(
-        figsize=(8, 3.8), layout="constrained"
+def _(verkauf):
+    _monate = verkauf.assign(Monat=verkauf["Datum"].dt.month)
+    umsatz_monat = _monate.groupby("Monat")["Umsatz"].sum()
+    umsatz_monat.round(2)
+    return (umsatz_monat,)
+
+
+@app.cell
+def _(plt, umsatz_monat):
+    _fig, _ax = plt.subplots()
+    _ax.plot(umsatz_monat.index, umsatz_monat, marker="o")
+    _ax.set(
+        title="Umsatz je Monat im Jahr 2024",
+        xlabel="Monat",
+        ylabel="Umsatz in Euro",
+        xticks=range(1, 13),
+        ylim=(0, 35000),
     )
-    _region.plot(kind="barh", ax=_ax_region, color="#17668e")
-    _ax_region.set(
-        title="Umsatz nach Region", xlabel="Umsatz in Euro", ylabel="Region"
-    )
-    _fig_region
+    _fig
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Histogramm
+    ## Titel, Achsen und Einheiten
 
-    Ein Histogramm teilt Zahlen in Wertebereiche ein. Die Balkenhöhe zeigt die Anzahl der Bestellungen pro Bereich.
+    Wer die Grafik zum ersten Mal sieht, soll drei Fragen sofort beantworten können:
 
-    `bins=20` teilt die Werte in 20 Intervalle ein. Probiere später auch weniger Intervalle aus und vergleiche, wie sich das Bild verändert.
+    - **Was** wird gezeigt? Der Titel nennt den Inhalt, nicht nur „Diagramm“.
+    - **Welche Einheit** haben die Werte? `Umsatz in Euro` ist genauer als `Wert`.
+    - **Welcher Zeitraum** oder welche Gruppen sind gemeint?
+
+    Alles zusammen setzt `ax.set(title=..., xlabel=..., ylabel=...)`.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(1, "Zwei Wochen im Freibad"),
+        mo.md("""
+    Ein ausgedachtes Freibad hat an 14 Tagen im Juli gezählt. Die Tabelle `freibad` hat die Spalten `Tag`, `Wetter`, `Temperatur` und `Besucher`.
+
+    **Frage:** Wie haben sich die Besucherzahlen entwickelt?
+
+    - Zeichne eine Linie: `Tag` auf der x-Achse, `Besucher` auf der y-Achse
+    - Ergänze einen Titel und beide Achsenbeschriftungen
+
+    Führe zuerst die Zelle mit der Tabelle aus. Ergänze dann die beiden Kommentare in der Übungszelle.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _(pd):
+    freibad = pd.DataFrame({
+        "Tag": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+        "Wetter": [
+            "sonnig", "sonnig", "wolkig", "Regen", "wolkig", "sonnig", "sonnig",
+            "sonnig", "Regen", "Regen", "wolkig", "sonnig", "sonnig", "wolkig",
+        ],
+        "Temperatur": [27, 29, 24, 18, 22, 28, 31, 33, 20, 17, 23, 26, 30, 25],
+        "Besucher": [420, 480, 260, 60, 210, 450, 590, 640, 90, 30, 230, 360, 560, 300],
+    })
+    freibad
+    return (freibad,)
+
+
+@app.cell
+def _(plt):
+    fig_verlauf, ax_verlauf = plt.subplots()
+    # Zeichne hier die Linie mit ax_verlauf.plot(...).
+    # Ergänze hier Titel und Achsenbeschriftungen mit ax_verlauf.set(...).
+    fig_verlauf
+    return ax_verlauf, fig_verlauf
+
+
+@app.cell(hide_code=True)
+def _(ax_verlauf, freibad, pruefhinweis):
+    _linien = ax_verlauf.get_lines()
+    _beschriftet = bool(ax_verlauf.get_title() and ax_verlauf.get_xlabel() and ax_verlauf.get_ylabel())
+    _linie_ok = (
+        len(_linien) == 1
+        and list(_linien[0].get_xdata()) == list(freibad["Tag"])
+        and list(_linien[0].get_ydata()) == list(freibad["Besucher"])
+    )
+    pruefhinweis(
+        None if not _linien and not ax_verlauf.has_data() and not _beschriftet else _linie_ok and _beschriftet,
+        "Übung 1 · Zwei Wochen im Freibad",
+        "Gib `ax_verlauf.plot` zuerst die Werte für die x-Achse, dann die für die y-Achse. Titel, `xlabel` und `ylabel` müssen alle drei gesetzt sein.",
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Gruppen mit Balken vergleichen
+
+    `bar` zeichnet senkrechte, `barh` waagerechte Balken. `sort_values` ordnet sie, damit die Reihenfolge sofort zu erkennen ist.
     """)
     return
 
 
 @app.cell
-def _(df, plt):
-    _fig_hist, _ax_hist = plt.subplots(figsize=(8, 3.6), layout="constrained")
-    _ax_hist.hist(df["Umsatz"], bins=20, color="#39a5d6", edgecolor="white")
-    _ax_hist.set(
-        title="Umsatz pro Bestellung",
+def _(plt, verkauf):
+    _umsatz = verkauf.groupby("Region")["Umsatz"].sum()
+    _umsatz = _umsatz.sort_values(ascending=False)
+
+    _fig, _ax = plt.subplots()
+    _ax.bar(_umsatz.index, _umsatz)
+    _ax.set(
+        title="Umsatz nach Region",
+        xlabel="Region",
+        ylabel="Umsatz in Euro",
+    )
+    _ax.tick_params(axis="x", rotation=45)
+    _fig
+    return
+
+
+@app.cell
+def _(plt, verkauf):
+    _umsatz = verkauf.groupby("Kategorie")["Umsatz"].sum()
+    _umsatz = _umsatz.sort_values()
+
+    _fig, _ax = plt.subplots()
+    _ax.barh(_umsatz.index, _umsatz)
+    _ax.set(
+        title="Umsatz nach Kategorie",
+        xlabel="Umsatz in Euro",
+    )
+    _fig
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ### Schneller Entwurf mit Pandas
+
+    Pandas kann Ergebnisse direkt zeichnen und benutzt dafür Matplotlib. Mit `ax=_ax` landet das Diagramm auf unserer Zeichenfläche.
+    """)
+    return
+
+
+@app.cell
+def _(plt, verkauf):
+    _anzahl = verkauf["Zahlungsmethode"].value_counts()
+
+    _fig, _ax = plt.subplots()
+    _anzahl.plot(kind="barh", ax=_ax)
+    _ax.set(
+        title="Bestellungen nach Zahlungsmethode",
+        xlabel="Anzahl Bestellungen",
+        ylabel="",
+    )
+    _fig
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(2, "Sonne, Wolken oder Regen?"),
+        mo.md("""
+    Arbeite wieder mit `freibad`.
+
+    **Frage:** Bei welchem Wetter kommen im Durchschnitt die meisten Besucher?
+
+    - `besucher_wetter`: mittlere Besucherzahl je `Wetter`. Erwartet: sonnig 500, wolkig 250, Regen 60
+    - Zeichne daraus ein Balkendiagramm mit Titel und Achsenbeschriftungen
+
+    Ersetze `None` und ergänze die beiden Kommentare.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _(plt):
+    besucher_wetter = None  # Berechne hier den Mittelwert je Wetter.
+
+    fig_wetter, ax_wetter = plt.subplots()
+    # Zeichne hier die Balken mit ax_wetter.bar(...).
+    # Ergänze hier Titel und Achsenbeschriftungen mit ax_wetter.set(...).
+    fig_wetter
+    return ax_wetter, besucher_wetter, fig_wetter
+
+
+@app.cell(hide_code=True)
+def _(ax_wetter, besucher_wetter, pd, pruefhinweis):
+    _werte = besucher_wetter
+    if isinstance(_werte, pd.DataFrame) and _werte.shape[1] == 1:
+        _werte = _werte.iloc[:, 0]
+    _werte_ok = isinstance(_werte, pd.Series) and _werte.round(1).to_dict() == {
+        "Regen": 60.0, "sonnig": 500.0, "wolkig": 250.0
+    }
+    # Senkrechte Balken stehen in der Höhe, waagerechte in der Breite.
+    _balken = ax_wetter.patches
+    _balken_ok = sorted([60.0, 250.0, 500.0]) in (
+        sorted(round(float(b.get_height()), 1) for b in _balken),
+        sorted(round(float(b.get_width()), 1) for b in _balken),
+    )
+    _beschriftet = bool(ax_wetter.get_title() and ax_wetter.get_xlabel() and ax_wetter.get_ylabel())
+    pruefhinweis(
+        None if besucher_wetter is None and not _balken else _werte_ok and _balken_ok and _beschriftet,
+        "Übung 2 · Sonne, Wolken oder Regen?",
+        "Prüfe der Reihe nach: Stimmen die drei Mittelwerte? Gibt es drei Balken? Sind Titel und beide Achsen beschriftet? Die Namen der Gruppen stehen in `besucher_wetter.index`.",
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Verteilungen mit dem Histogramm
+
+    Ein Histogramm teilt die Zahlen in gleich breite Bereiche. Die Höhe eines Balkens zeigt, **wie viele** Werte in den Bereich fallen.
+
+    `bins` legt fest, wie viele Bereiche es gibt. Mit sehr wenigen verschwinden Unterschiede, mit sehr vielen wird das Bild unruhig.
+
+    **Unterschied zum Balkendiagramm:** Dort steht jeder Balken für eine Gruppe, hier für einen Zahlenbereich.
+    """)
+    return
+
+
+@app.cell
+def _(plt, verkauf):
+    _fig, _ax = plt.subplots()
+    _ax.hist(verkauf["Umsatz"], bins=20, edgecolor="white")
+    _ax.set(
+        title="Umsatz je Bestellung",
         xlabel="Umsatz in Euro",
         ylabel="Anzahl Bestellungen",
     )
-    _fig_hist
+    _fig
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Boxplot mit Seaborn
+    ## Verteilungen vergleichen mit dem Boxplot
 
-    Seaborn erzeugt statistische Diagramme auf Basis von Matplotlib. Der Median ist die Linie in der Box. Die Box umfasst den mittleren Bereich der Daten.
+    Ein Boxplot fasst eine Verteilung mit wenigen Strichen zusammen:
 
-    ```python
-    sns.boxplot(data=df, x="Kategorie", y="Umsatz", ax=ax)
-    ```
+    - **Linie in der Box:** der Median. Die Hälfte der Werte liegt darunter, die Hälfte darüber.
+    - **Box:** die mittlere Hälfte aller Werte.
+    - **Striche nach außen:** der übliche Bereich.
+    - **Einzelne Punkte:** auffällig große oder kleine Werte.
 
-    Ein Boxplot eignet sich, um Verteilungen mehrerer Kategorien miteinander zu vergleichen.
+    Die Bibliothek **Seaborn** zeichnet Boxplots mit einer Zeile. Sie baut auf Matplotlib auf, deshalb funktionieren `fig` und `ax` wie gewohnt.
     """)
     return
 
 
 @app.cell
-def _(df, plt, sns):
-    _fig_box, _ax_box = plt.subplots(figsize=(8, 3.8), layout="constrained")
+def _(plt, sns, verkauf):
+    _fig, _ax = plt.subplots()
     sns.boxplot(
-        data=df,
-        x="Kategorie",
-        y="Umsatz",
-        hue="Kategorie",
-        legend=False,
-        ax=_ax_box,
+        data=verkauf,
+        x="Umsatz",
+        y="Kategorie",
+        ax=_ax,
     )
-    _ax_box.set(
-        title="Umsatzverteilung nach Kategorie",
-        xlabel="Kategorie",
-        ylabel="Umsatz pro Bestellung in Euro",
+    _ax.set(
+        title="Umsatz je Bestellung nach Kategorie",
+        xlabel="Umsatz in Euro",
+        ylabel="",
     )
-    _ax_box.tick_params(axis="x", rotation=20)
-    _fig_box
+    _fig
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Streudiagramm
+    ## Zusammenhänge mit dem Streudiagramm
 
-    Jeder Punkt stellt eine Bestellung dar. Seine x-Position steht für den Preis, seine y-Position für die Bestellmenge.
+    Jeder Punkt steht für eine Zeile der Tabelle. Seine Lage zeigt zwei Zahlen gleichzeitig.
 
-    Ein Muster kann einen Zusammenhang zeigen. Daraus allein folgt nicht, dass der Preis die Bestellmenge verursacht.
+    - Steigen die Punkte nach rechts an, wachsen beide Werte gemeinsam.
+    - Fallen sie ab, wird der eine Wert kleiner, wenn der andere wächst.
+    - Liegen sie überall verstreut, ist kein Zusammenhang zu erkennen.
+
+    **Vorsicht:** Ein sichtbarer Zusammenhang beweist nicht, dass das eine das andere verursacht.
     """)
     return
 
 
 @app.cell
-def _(df, plt):
-    _fig_streu, _ax_streu = plt.subplots(
-        figsize=(8, 3.7), layout="constrained"
+def _(plt, verkauf):
+    _fig, _ax = plt.subplots()
+    _ax.scatter(
+        verkauf["Preis"],
+        verkauf["Menge"],
+        alpha=0.5,
     )
-    _ax_streu.scatter(df["Preis"], df["Menge"], alpha=0.65, color="#147e9e")
-    _ax_streu.set(
+    _ax.set(
         title="Preis und Bestellmenge",
         xlabel="Preis pro Stück in Euro",
         ylabel="Menge pro Bestellung",
+        yticks=range(1, 6),
     )
-    _ax_streu.grid(alpha=0.2)
-    _fig_streu
+    _fig
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(3, "Je wärmer, desto voller?"),
+        mo.md("""
+    Arbeite wieder mit `freibad`.
+
+    **Frage:** Kommen an warmen Tagen mehr Besucher?
+
+    - Entscheide zuerst, welches Diagramm zu dieser Frage passt. Die Übersicht „Die Frage bestimmt das Diagramm“ hilft.
+    - Zeichne es mit den Spalten `Temperatur` und `Besucher` und beschrifte es mit Einheiten
+    - Beschreibe in einem Satz, was du siehst
+    """),
+    ])
+    return
+
+
+@app.cell
+def _(plt):
+    fig_waerme, ax_waerme = plt.subplots()
+    # Zeichne hier das passende Diagramm.
+    # Ergänze hier Titel und Achsenbeschriftungen mit ax_waerme.set(...).
+    fig_waerme
+    return ax_waerme, fig_waerme
+
+
+@app.cell(hide_code=True)
+def _(ax_waerme, freibad, pruefhinweis):
+    _punkte = [(float(p[0]), float(p[1])) for sammlung in ax_waerme.collections for p in sammlung.get_offsets()]
+    _punkte_ok = sorted(_punkte) == sorted(zip(freibad["Temperatur"], freibad["Besucher"]))
+    _beschriftet = bool(ax_waerme.get_title() and ax_waerme.get_xlabel() and ax_waerme.get_ylabel())
+    pruefhinweis(
+        None if not ax_waerme.has_data() and not _beschriftet else _punkte_ok and _beschriftet,
+        "Übung 3 · Je wärmer, desto voller?",
+        "Du vergleichst zwei Zahlen je Tag. Welches Diagramm zeigt für jede Tabellenzeile einen Punkt? Die Temperatur gehört auf die x-Achse. Titel und beide Achsen brauchen eine Beschriftung.",
+    )
     return
 
 
@@ -264,327 +584,130 @@ def _(mo):
     mo.md("""
     ## Interaktive Diagramme mit Plotly
 
-    Plotly zeigt beim Überfahren mit der Maus die genauen Werte. Eine Grafik lässt sich außerdem vergrößern oder verschieben.
+    Plotly-Diagramme reagieren auf die Maus: Beim Überfahren erscheinen genaue Werte, Bereiche lassen sich vergrößern und Gruppen in der Legende ausblenden.
 
-    ```python
-    fig = px.bar(umsatz_region, x="Region", y="Umsatz")
-    fig
-    ```
+    - `px.bar`, `px.line` und `px.scatter` erhalten die Tabelle und die **Namen** der Spalten.
+    - `color="Region"` färbt nach einer Spalte.
+    - Doppelklick in das Diagramm setzt den Ausschnitt zurück.
 
-    Für eine interaktive Ausgabe muss die Figure als letzter Ausdruck der Zelle stehen.
+    Plotly braucht normale Spalten. `reset_index()` macht aus dem Ergebnis von `groupby` wieder eine Tabelle.
     """)
     return
 
 
 @app.cell
-def _(df, px):
-    _plotly_region = df.groupby("Region", as_index=False)["Umsatz"].sum()
-    _fig_plotly = px.bar(
-        _plotly_region,
+def _(px, verkauf):
+    _region = verkauf.groupby("Region")["Umsatz"].sum()
+    _region = _region.sort_values(ascending=False)
+    _region = _region.reset_index()
+
+    px.bar(
+        _region,
         x="Region",
         y="Umsatz",
-        color="Region",
         title="Umsatz nach Region",
         labels={"Umsatz": "Umsatz in Euro"},
+        height=350,
     )
-    _fig_plotly.update_layout(showlegend=False)
-    _fig_plotly
     return
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ## Vier Basisübungen
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(4, "Das Freibad zum Anklicken"),
+        mo.md("""
+    Arbeite wieder mit `freibad`.
 
-    In den folgenden Zellen ersetzt du `None` durch einen Ausdruck. Führe die Zelle aus und lies die Rückmeldung darunter.
+    **Frage:** Welches Wetter war an den besonders vollen Tagen?
 
-    | Aufgabe | Ziel |
-    | --- | --- |
-    | 1 | Monatliche Umsätze als Tabelle zusammenfassen |
-    | 2 | Regionen nach Umsatz vergleichen |
-    | 3 | Die Umsatzverteilung als Histogramm zeigen |
-    | 4 | Produktkategorien mit Plotly interaktiv vergleichen |
-    """)
-    return
+    - `fig_interaktiv`: ein Plotly-Balkendiagramm mit einem Balken je `Tag`, der Höhe `Besucher` und der Farbe `Wetter`
+    - Gib dem Diagramm einen Titel
+    - Fahre mit der Maus über die Balken und klicke in der Legende auf ein Wetter
 
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ### Aufgabe 1 · Monatsumsätze
-
-    Fasse die Umsätze je Monat zusammen. Erzeuge einen DataFrame mit den Spalten `Monat` und `Umsatz`.
-
-    Hinweis: `dt.to_period("M").astype(str)` macht aus einem Datum die Zeichenkette für Jahr und Monat.
-    """)
+    Ersetze `None` und führe die Zelle aus.
+    """),
+    ])
     return
 
 
 @app.cell
 def _():
-    monat_umsatz = None
-    monat_umsatz
-    return (monat_umsatz,)
+    fig_interaktiv = None  # Erstelle hier das Balkendiagramm mit px.bar(...).
+    fig_interaktiv
+    return (fig_interaktiv,)
 
 
-@app.cell
-def _(df, mo, monat_umsatz, pd, pruefhinweis):
-    _erwartet_monat = (
-        df.assign(Monat=df["Datum"].dt.to_period("M").astype(str))
-        .groupby("Monat", as_index=False)["Umsatz"]
-        .sum()
-        .sort_values("Monat")
-        .reset_index(drop=True)
+@app.cell(hide_code=True)
+def _(fig_interaktiv, freibad, pruefhinweis):
+    _spuren = list(getattr(fig_interaktiv, "data", []))
+    _balken_je_wetter = {
+        s.name: sorted(zip(map(int, s.x), map(int, s.y))) for s in _spuren if s.type == "bar"
+    }
+    _soll = {
+        wetter: sorted(zip(gruppe["Tag"], gruppe["Besucher"]))
+        for wetter, gruppe in freibad.groupby("Wetter")
+    }
+    _titel = bool(_spuren and fig_interaktiv.layout.title.text)
+    pruefhinweis(
+        None if fig_interaktiv is None else _balken_je_wetter == _soll and _titel,
+        "Übung 4 · Das Freibad zum Anklicken",
+        "`px.bar` erhält zuerst die Tabelle, dann `x`, `y` und `color` mit den Spaltennamen in Anführungszeichen. Hat das Diagramm auch einen `title`?",
     )
-    _status_monat = None
-    if monat_umsatz is not None:
-        _status_monat = (
-            isinstance(monat_umsatz, pd.DataFrame)
-            and list(monat_umsatz.columns) == ["Monat", "Umsatz"]
-            and monat_umsatz.sort_values("Monat")["Umsatz"].round(2).tolist()
-            == _erwartet_monat["Umsatz"].round(2).tolist()
-        )
-    _rueckmeldung_monat = pruefhinweis(
-        _status_monat,
-        "Monatsumsätze",
-        "Prüfe, ob du die Daten nach Monat gruppiert und `Umsatz` summiert hast.",
-    )
-    if monat_umsatz is None:
-        _ausgabe_monat = _rueckmeldung_monat
-    else:
-        _ausgabe_monat = mo.vstack(
-            [_rueckmeldung_monat, monat_umsatz.head()], gap=1
-        )
-    _ausgabe_monat
     return
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ### Aufgabe 2 · Umsatz nach Region
-
-    Berechne eine Series `region_umsatz`, deren Index die Region und deren Wert der aufsummierte Umsatz ist. Sortiere die Series vom höchsten zum niedrigsten Umsatz.
-    """)
-    return
-
-
-@app.cell
-def _():
-    region_umsatz = None
-    region_umsatz
-    return (region_umsatz,)
-
-
-@app.cell
-def _(df, mo, pd, plt, pruefhinweis, region_umsatz):
-    _erwartet_region = (
-        df.groupby("Region")["Umsatz"].sum().sort_values(ascending=False)
-    )
-    _status_region = None
-    if region_umsatz is not None:
-        _status_region = (
-            isinstance(region_umsatz, pd.Series)
-            and region_umsatz.sort_values(ascending=False).round(2).to_dict()
-            == _erwartet_region.round(2).to_dict()
-        )
-    _rueckmeldung_region = pruefhinweis(
-        _status_region,
-        "Umsatz nach Region",
-        "Nutze `groupby` und `sum`. Sortiere für die Rückmeldung absteigend.",
-    )
-    if region_umsatz is None:
-        _ausgabe_region = _rueckmeldung_region
-    else:
-        _fig_region, _ax_region = plt.subplots(
-            figsize=(8, 3.5), layout="constrained"
-        )
-        region_umsatz.sort_values().plot(kind="barh", ax=_ax_region)
-        _ax_region.set(xlabel="Umsatz in Euro", ylabel="Region")
-        _ausgabe_region = mo.vstack([_rueckmeldung_region, _fig_region], gap=1)
-    _ausgabe_region
-    return
+def _(mo, verkauf):
+    _regionen = ["Alle", *sorted(verkauf["Region"].unique())]
+    _kategorien = ["Alle", *sorted(verkauf["Kategorie"].unique())]
+    auswahl_region = mo.ui.dropdown(options=_regionen, value="Alle", label="Region")
+    auswahl_kategorie = mo.ui.dropdown(options=_kategorien, value="Alle", label="Kategorie")
+    return auswahl_kategorie, auswahl_region
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ### Aufgabe 3 · Umsatzverteilung
+def _(auswahl_kategorie, auswahl_region, mo, px, verkauf):
+    _gefiltert = verkauf
+    if auswahl_region.value != "Alle":
+        _gefiltert = _gefiltert.loc[_gefiltert["Region"] == auswahl_region.value]
+    if auswahl_kategorie.value != "Alle":
+        _gefiltert = _gefiltert.loc[_gefiltert["Kategorie"] == auswahl_kategorie.value]
 
-    Zeichne ein Histogramm mit 20 Intervallen. Speichere die Rückgabe der Plot-Methode in `hist_umsatz`.
-
-    Hinweis: `df["Umsatz"].plot(kind="hist", bins=20)` liefert eine Axes zurück.
-    """)
-    return
-
-
-@app.cell
-def _():
-    hist_umsatz = None
-    hist_umsatz
-    return (hist_umsatz,)
-
-
-@app.cell
-def _(hist_umsatz, mo, pruefhinweis):
-    _status_hist = None
-    if hist_umsatz is not None:
-        _status_hist = (
-            hasattr(hist_umsatz, "patches") and len(hist_umsatz.patches) == 20
-        )
-    _rueckmeldung_hist = pruefhinweis(
-        _status_hist,
-        "Histogramm",
-        'Verwende die Umsatzspalte, `kind="hist"` und 20 Intervalle.',
-    )
-    if hist_umsatz is None:
-        _ausgabe_hist = _rueckmeldung_hist
-    else:
-        hist_umsatz.set(
-            title="Umsatz pro Bestellung",
-            xlabel="Umsatz in Euro",
-            ylabel="Anzahl Bestellungen",
-        )
-        _ausgabe_hist = mo.vstack(
-            [_rueckmeldung_hist, hist_umsatz.figure], gap=1
-        )
-    _ausgabe_hist
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ### Aufgabe 4 · Interaktiver Vergleich
-
-    Erzeuge mit Plotly ein Balkendiagramm `fig_kategorie`, das den aufsummierten Umsatz je Kategorie zeigt.
-
-    ```python
-    umsatz_kategorie = df.groupby("Kategorie", as_index=False)["Umsatz"].sum()
-    fig_kategorie = px.bar(umsatz_kategorie, x="Kategorie", y="Umsatz")
-    ```
-
-    Beim Überfahren mit der Maus zeigt Plotly die Kategorie und den zugehörigen Umsatz.
-    """)
-    return
-
-
-@app.cell
-def _():
-    fig_kategorie = None
-    fig_kategorie
-    return (fig_kategorie,)
-
-
-@app.cell
-def _(df, fig_kategorie, mo, pruefhinweis):
-    _status_plotly = None
-    if fig_kategorie is not None:
-        _status_plotly = (
-            hasattr(fig_kategorie, "data")
-            and len(fig_kategorie.data) == 1
-            and len(fig_kategorie.data[0].x) == df["Kategorie"].nunique()
-        )
-    _rueckmeldung_plotly = pruefhinweis(
-        _status_plotly,
-        "Plotly-Diagramm",
-        "Prüfe, ob die gruppierte Tabelle an `px.bar` übergeben wird.",
-    )
-    if fig_kategorie is None:
-        _ausgabe_plotly = _rueckmeldung_plotly
-    else:
-        _ausgabe_plotly = mo.vstack(
-            [_rueckmeldung_plotly, fig_kategorie], gap=1
-        )
-    _ausgabe_plotly
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ## Interaktive Auswahl
-
-    Wähle eine Region und eine Produktkategorie. Die Auswertung wird direkt unter den Auswahlfeldern aktualisiert.
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(df, mo):
-    _regionen = ["Alle"] + sorted(df["Region"].dropna().unique().tolist())
-    _kategorien = ["Alle"] + sorted(df["Kategorie"].dropna().unique().tolist())
-    region_auswahl = mo.ui.dropdown(
-        options=_regionen, value="Alle", label="Region"
-    )
-    kategorie_auswahl = mo.ui.dropdown(
-        options=_kategorien, value="Alle", label="Kategorie"
-    )
-    return kategorie_auswahl, region_auswahl
-
-
-@app.cell
-def _(df, kategorie_auswahl, mo, pd, px, region_auswahl):
-    _maske_region = (
-        pd.Series(True, index=df.index)
-        if region_auswahl.value == "Alle"
-        else df["Region"].eq(region_auswahl.value)
-    )
-    _maske_kategorie = (
-        pd.Series(True, index=df.index)
-        if kategorie_auswahl.value == "Alle"
-        else df["Kategorie"].eq(kategorie_auswahl.value)
-    )
-    _auswahl_df = df.loc[_maske_region & _maske_kategorie]
-    _auswahl_monat = (
-        _auswahl_df.assign(
-            Monat=_auswahl_df["Datum"].dt.to_period("M").astype(str)
-        )
-        .groupby("Monat", as_index=False)["Umsatz"]
-        .sum()
-    )
-    _fig_auswahl = px.line(
-        _auswahl_monat,
+    _monate = _gefiltert.assign(Monat=_gefiltert["Datum"].dt.month)
+    _umsatz = _monate.groupby("Monat")["Umsatz"].sum().reindex(range(1, 13), fill_value=0)
+    _fig = px.bar(
+        _umsatz.reset_index(),
         x="Monat",
         y="Umsatz",
-        markers=True,
-        title=f"Umsatz pro Monat · {region_auswahl.value} · {kategorie_auswahl.value}",
-        labels={"Monat": "Monat", "Umsatz": "Umsatz in Euro"},
+        title=f"Umsatz je Monat · Region: {auswahl_region.value} · Kategorie: {auswahl_kategorie.value}",
+        labels={"Umsatz": "Umsatz in Euro"},
+        height=360,
     )
-    mo.vstack(
-        [
-            mo.hstack(
-                [region_auswahl, kategorie_auswahl], widths=[1, 1], gap=1
-            ),
-            mo.md(f"**{len(_auswahl_df)} Bestellungen**"),
-            _fig_auswahl,
-        ],
-        gap=1,
-    )
+    _fig.update_xaxes(dtick=1)
+    mo.vstack([
+        mo.md("""
+    ## Diagramm und Auswahl verbinden
+
+    Wähle eine Region und eine Kategorie. marimo filtert die Tabelle und zeichnet das Diagramm neu. **Beobachte:** Wann bleiben nur noch wenige Bestellungen übrig? Was bedeutet das für deine Aussage?
+    """),
+        mo.hstack([auswahl_region, auswahl_kategorie], justify="start", gap=2),
+        mo.md(f"**{len(_gefiltert)} Bestellungen**"),
+        _fig,
+    ])
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Projekt · Eine Verkaufsfrage beantworten
+    ## Häufige Stolperstellen
 
-    Arbeite allein oder zu zweit und schreibe am Ende eine kurze Erklärung zu deiner Grafik.
-
-    1. Wähle eine Frage: Welche Kategorie erzielt den höchsten Umsatz? Wie verändert sich der Umsatz einer Kategorie über die Monate? Welche Region hat die meisten Bestellungen?
-    2. Prüfe, welche Spalten du brauchst. Fasse die Daten mit `groupby` passend zusammen.
-    3. Wähle Balken für Gruppenvergleiche oder eine Linie für den zeitlichen Verlauf. Beschrifte Titel und Achsen mit Einheiten.
-    4. Formuliere eine Aussage, die direkt aus der Grafik hervorgeht. Nenne auch eine Einschränkung deiner Auswertung.
-
-    **Start für den Monatsvergleich:**
-
-    ```python
-    monat = df.assign(Monat=df["Datum"].dt.to_period("M").astype(str))
-    monat = monat.groupby(["Monat", "Kategorie"], as_index=False)["Umsatz"].sum()
-    ```
-
-    Die interaktiven Auswahlfelder oben helfen dir, deine Teilmenge zu erkunden. Für das fertige Diagramm kannst du `monat` mit Matplotlib oder Plotly darstellen.
+    - Das Diagramm erscheint nicht: Steht `fig` in der letzten Zeile der Zelle?
+    - marimo meldet, dass `fig` mehrfach vergeben ist: Jeder Name darf nur in einer Zelle stehen. Mit Unterstrich, also `_fig, _ax`, bleibt er in seiner Zelle.
+    - Die Linie springt hin und her: Erst zusammenfassen und nach Zeit ordnen, dann zeichnen.
+    - Balken ohne Nullpunkt übertreiben Unterschiede. Lass die Zahlenachse bei null beginnen.
+    - Bei Matplotlib heißt es `ax.set(title=...)`, bei Plotly `px.bar(..., title=...)`.
     """)
     return
 
@@ -592,11 +715,36 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Rückblick
+    ## Datenprojekt · Zusatzteil
 
-    Gute Diagramme passen zur Frage und beschriften Achsen samt Einheiten. Matplotlib gibt Kontrolle über die Grafik. Seaborn erleichtert statistische Diagramme. Plotly ergänzt Interaktion.
+    Beantworte allein oder zu zweit eine eigene Frage an die Verkaufsdaten.
 
-    **Zusatz:** Probiere für Aufgabe 1 ein Linien- oder für Aufgabe 2 ein horizontales Balkendiagramm aus. Ergänze jeweils einen Titel und beschreibe das wichtigste Muster in einem Satz.
+    1. **Frage wählen**, zum Beispiel: Welche fünf Produkte bringen den höchsten Umsatz? Wie verändert sich der Umsatz einer Kategorie über die Monate? Welche Region hat die meisten Bestellungen?
+    2. **Zusammenfassen:** Welche Spalten brauchst du? Hilft `groupby` oder `value_counts`?
+    3. **Zeichnen:** Welches Diagramm passt zur Frage? Beschrifte Titel, Achsen und Einheiten.
+    4. **Aussage:** Beschreibe in einem Satz, was das Diagramm zeigt, und nenne eine Einschränkung.
+    """)
+    return
+
+
+@app.cell
+def _(verkauf):
+    # Platz für dein Datenprojekt
+    verkauf.head()
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Das nehme ich mit
+
+    - Die Frage bestimmt das Diagramm. Erst zusammenfassen, dann zeichnen.
+    - Titel, Achsen und Einheiten gehören immer dazu.
+    - Matplotlib gibt genaue Kontrolle, Pandas liefert schnelle Entwürfe, Seaborn hilft bei Verteilungen, Plotly reagiert auf die Maus.
+    - Ein Zusammenhang im Bild ist noch keine Ursache.
+
+    **Rückblick:** Welche Frage an deine eigenen Daten würdest du gern als Diagramm sehen?
     """)
     return
 

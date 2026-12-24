@@ -16,41 +16,83 @@
 import marimo
 
 __generated_with = "0.25.2"
-app = marimo.App(width="medium", layout_file="layouts/kurstag_08_folien.slides.json", css_file="layouts/folien.css")
+app = marimo.App(
+    width="medium",
+    layout_file="layouts/kurstag_08_folien.slides.json",
+    css_file="layouts/folien.css",
+)
 
 
 @app.cell(hide_code=True)
 def _():
     import marimo as mo
-
     return (mo,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
+    import pprint as _pprint
     import io
-    import numpy as np
+
     import matplotlib.pyplot as plt
+    import numpy as np
     from PIL import Image, ImageOps
-    from sklearn.datasets import load_digits
+    from sklearn.datasets import load_digits, load_iris
     from sklearn.linear_model import LogisticRegression
     from sklearn.metrics import ConfusionMatrixDisplay, accuracy_score
     from sklearn.model_selection import train_test_split
     from sklearn.pipeline import Pipeline
     from sklearn.preprocessing import StandardScaler
 
-    def beispiel(titel, erklaerung, code, ergebnis):
-        return mo.vstack(
-            [
-                mo.md(
-                    f"## {titel}\n\n{erklaerung}\n\n"
-                    f"**Python-Code**\n\n```python\n{code}\n```"
-                ),
-                ergebnis,
-            ],
-            gap=1,
+    def _ausgabe(ergebnis):
+        """Tabellen als HTML, Diagramme unverändert, alles andere als Text anzeigen."""
+        if isinstance(ergebnis, (str, np.ndarray)):
+            text = str(ergebnis)
+        elif isinstance(ergebnis, (dict, list, tuple, int, float)):
+            text = _pprint.pformat(ergebnis, width=88, compact=True, sort_dicts=False)
+        else:
+            return ergebnis
+        return mo.md(f"```text\n{text}\n```")
+
+    def _code_und_ergebnis(erklaerung, code, ergebnis, nebeneinander):
+        """Mit nebeneinander=True steht das Ergebnis rechts, zum Beispiel ein Diagramm."""
+        code_block = mo.md(f"**Python-Code**\n\n```python\n{code}\n```")
+        ergebnis_block = mo.vstack([mo.md("**Ergebnis**"), _ausgabe(ergebnis)])
+        if nebeneinander:
+            beide = mo.hstack([code_block, ergebnis_block], widths="equal", gap=2)
+        else:
+            beide = mo.vstack([code_block, ergebnis_block])
+        return [mo.md(erklaerung), beide]
+
+    def beispiel(titel, erklaerung, code, ergebnis, nebeneinander=False):
+        return mo.vstack([
+            mo.md(f"## {titel}"),
+            *_code_und_ergebnis(erklaerung, code, ergebnis, nebeneinander),
+        ])
+
+    def uebung_kopf(nummer, titel, art="uebung", gesamt=4):
+        """Farbiger Kopf mit Linien, damit Übungen und Lösungen sofort auffallen."""
+        farbe, hintergrund = ("#237a3b", "#eef8f0") if art == "loesung" else ("#ed6a32", "#fff4ec")
+        marke = {
+            "uebung": f"Übung {nummer} von {gesamt}",
+            "jetzt": f"Jetzt Übung {nummer} von {gesamt} · im Arbeitsheft",
+            "loesung": f"Lösung · Übung {nummer}",
+        }[art]
+        return mo.Html(
+            f'<div style="border-top:6px solid {farbe};border-bottom:2px solid {farbe};'
+            f'background:{hintergrund};padding:.9rem 1.2rem;margin:0 0 .8rem;text-align:left">'
+            f'<span style="display:inline-block;background:{farbe};color:#fff;font-weight:800;'
+            f'font-size:1.05rem;letter-spacing:.12em;text-transform:uppercase;padding:.15rem .6rem;'
+            f'border-radius:4px">{marke}</span>'
+            f'<div style="margin:.35rem 0 0;color:#082f5b;font-size:2.3rem;font-weight:700;'
+            f'line-height:1.2">{titel}</div></div>'
         )
 
+    def loesung(nummer, titel, erklaerung, code, ergebnis, nebeneinander=False):
+        return mo.vstack([
+            uebung_kopf(nummer, titel, "loesung"),
+            *_code_und_ergebnis(erklaerung, code, ergebnis, nebeneinander),
+        ])
     return (
         ConfusionMatrixDisplay,
         Image,
@@ -62,10 +104,12 @@ def _(mo):
         beispiel,
         io,
         load_digits,
-        mo,
+        load_iris,
+        loesung,
         np,
         plt,
         train_test_split,
+        uebung_kopf,
     )
 
 
@@ -116,11 +160,67 @@ def _(mo):
     mo.md("""
     ## Unser Weg heute
 
-    1. **Beispiele verstehen:** Bilder als Zahlen und Labels darstellen.
-    2. **Daten vorbereiten:** Trainings- und Testdaten trennen.
-    3. **Modell trainieren:** Scikit-Learn mit `fit` und `predict` verwenden.
-    4. **Ergebnisse prüfen:** Accuracy, Confusion Matrix und Fehlbeispiele lesen.
-    5. **Ausprobieren:** Das Modell mit einem eigenen Ziffernfoto testen.
+    Ein Modell lernt aus Bildern, handgeschriebene Ziffern zu erkennen. Wir bereiten Daten vor, trainieren, sagen vorher und prüfen das Ergebnis.
+
+    **Leitfrage:** Woher wissen wir, ob ein Modell wirklich etwas gelernt hat?
+
+    **Zum Schluss:** Wir testen das Modell mit einer selbst geschriebenen Ziffer.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Gemeinsam am Rechner
+
+    - Zu zweit: Eine Person tippt, die andere erklärt und prüft.
+    - Nach jeder Übung die Rollen wechseln.
+    - Erst überlegen, was das Modell vorhersagen müsste, dann ausführen und vergleichen.
+    - Bei einem Fehler die erste rote Zelle lesen und dort beginnen.
+
+    **Schon Erfahrung?** Bearbeite den Zusatzteil im Arbeitsheft.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Das Notebook öffnen
+
+    Im Terminal im Ordner `kurstag_08`:
+
+    ```sh
+    uvx marimo run --sandbox kurstag_08_folien.py
+    ```
+
+    Für Live-Coding und die Folienansicht:
+
+    ```sh
+    uvx marimo edit --sandbox kurstag_08_folien.py
+    ```
+
+    `--sandbox` installiert Scikit-Learn automatisch mit. Die Daten sind schon enthalten. Mit den Pfeiltasten blättern. **C** öffnet den Code der aktuellen Zelle; **Shift+Enter** führt sie aus.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Kurz zurück zu Kurstag 5 bis 7
+
+    - Eine Tabelle hat **Zeilen** und **Spalten**.
+    - Im Streudiagramm haben wir geschaut, ob zwei Spalten zusammenhängen.
+
+    Heute sucht ein Modell solche Zusammenhänge selbst, und zwar in vielen Spalten gleichzeitig. Dafür gibt es eigene Wörter:
+
+    | In der Tabelle | Beim maschinellen Lernen |
+    | --- | --- |
+    | Zeile | Beispiel |
+    | Spalte | Merkmal |
+    | gesuchte Spalte | Ziel oder Label |
     """)
     return
 
@@ -130,9 +230,9 @@ def _(mo):
     mo.md("""
     ## Regeln oder Beispiele
 
-    Bei einer regelbasierten Lösung schreiben wir die Regeln selbst. Das funktioniert gut, wenn sich ein Problem klar beschreiben lässt.
+    **Bisher:** Wir schreiben die Regeln selbst, zum Beispiel `if umsatz > 500`. Das klappt, wenn sich die Regel klar beschreiben lässt.
 
-    Bei handgeschriebenen Ziffern sehen dieselben Zahlen sehr unterschiedlich aus. Statt jede mögliche Form als Regel aufzuschreiben, zeigen wir dem Modell viele Beispiele mit den richtigen Antworten.
+    **Heute:** Jeder Mensch schreibt eine 4 ein wenig anders. Alle Formen als Regel aufzuschreiben ist kaum möglich. Stattdessen zeigen wir dem Modell viele Bilder zusammen mit der richtigen Antwort.
     """)
     return
 
@@ -142,59 +242,44 @@ def _(mo):
     mo.md("""
     ## Überwachtes Lernen
 
-    Beim überwachten Lernen kennen wir für jedes Trainingsbeispiel die richtige Antwort.
+    Beim überwachten Lernen kennen wir zu jedem Trainingsbeispiel die richtige Antwort.
 
-    - **Eingabe `X`:** die Merkmale, zum Beispiel die Helligkeit der Bildpunkte.
-    - **Ziel `y`:** die richtige Ziffer.
-    - **Modell:** lernt eine Zuordnung von den Merkmalen zur Ziffer.
+    - **`X`** enthält die Merkmale: eine Zeile je Beispiel, eine Spalte je Merkmal.
+    - **`y`** enthält die richtigen Antworten, die Labels.
+    - Das **Modell** lernt, von `X` auf `y` zu schließen.
 
-    Nach dem Training kann das Modell für ein neues Bild eine Vorhersage berechnen.
+    Die Namen `X` und `y` sind in Scikit-Learn üblich. Das große `X` erinnert an eine ganze Tabelle, das kleine `y` an eine einzelne Spalte.
     """)
     return
 
 
 @app.cell
-def _(beispiel, load_digits, mo):
+def _(beispiel, load_digits):
     digits = load_digits()
-    X_digits = digits.data
-    y_digits = digits.target
-    digit_images = digits.images
-    digit_names = digits.target_names
-    _ueberblick = mo.vstack(
-        [
-            mo.md(
-                f"**{X_digits.shape[0]:,} Bilder** · "
-                f"**{X_digits.shape[1]} Pixelmerkmale pro Bild** · "
-                f"**Ziffern:** {list(digit_names)}"
-            ),
-            mo.md("Der Beispieldatensatz ist in Scikit-Learn enthalten. Ein Download ist nicht nötig."),
-        ],
-        gap=1,
-    )
+    X = digits.data
+    y = digits.target
     beispiel(
-        "Der Digits-Datensatz",
-        "Scikit-Learn enthält kleine Bilder handgeschriebener Ziffern samt richtiger Beschriftung.",
-        'digits = load_digits()\nX = digits.data\ny = digits.target',
-        _ueberblick,
+        "Handgeschriebene Ziffern laden",
+        "Scikit-Learn bringt kleine Bilder handgeschriebener Ziffern mit. `shape` zeigt: 1797 Beispiele mit je 64 Merkmalen.",
+        'from sklearn.datasets import load_digits\n\ndigits = load_digits()\nX = digits.data\ny = digits.target\nX.shape',
+        X.shape,
     )
-    return X_digits, digit_images, digit_names, digits, y_digits
+    return X, digits, y
 
 
 @app.cell
-def _(beispiel, digit_images, plt, y_digits):
-    _fig_bilder, _achsen_bilder = plt.subplots(2, 5, figsize=(8, 3.7))
-    for _bild, _label, _ax in zip(
-        digit_images[:10], y_digits[:10], _achsen_bilder.flat
-    ):
-        _ax.imshow(_bild, cmap="gray_r", vmin=0, vmax=16)
-        _ax.set_title(f"Ziffer {_label}")
+def _(beispiel, digits, plt, y):
+    _fig, _achsen = plt.subplots(2, 5, figsize=(6, 3))
+    for _ax, _bild, _label in zip(_achsen.flat, digits.images, y):
+        _ax.imshow(_bild, cmap="gray_r")
+        _ax.set_title(f"Label {_label}")
         _ax.axis("off")
-    _fig_bilder.tight_layout()
     beispiel(
         "Bilder und richtige Antworten",
-        "Jedes Bild hat ein Label. Diese Paare bilden die Beispiele, aus denen ein überwachtes Modell lernt.",
-        'digits = load_digits()\nfor bild, label in zip(digits.images[:10], digits.target[:10]):\n    ax.imshow(bild, cmap="gray_r")',
-        _fig_bilder,
+        "`zip` nimmt je eine Zeichenfläche, ein Bild und ein Label. `imshow` zeichnet Zahlen als Bild.",
+        'import matplotlib.pyplot as plt\n\nfig, achsen = plt.subplots(2, 5, figsize=(6, 3))\nfor ax, bild, label in zip(achsen.flat, digits.images, y):\n    ax.imshow(bild, cmap="gray_r")\n    ax.set_title(f"Label {label}")\n    ax.axis("off")\nfig',
+        _fig,
+        nebeneinander=True,
     )
     return
 
@@ -204,28 +289,73 @@ def _(mo):
     mo.md("""
     ## Pixel werden zu Merkmalen
 
-    Ein Bild besteht aus `8 × 8` Pixeln. Jeder Pixelwert ist ein Merkmal. Das Modell erhält eine Zeile mit 64 Zahlen und als Ziel die richtige Ziffer.
+    Ein Bild besteht aus 8 × 8 Pixeln. Jeder Pixel ist eine Zahl von 0 (weiß) bis 16 (schwarz).
 
     ```text
-    Bild (8 × 8) → 64 Pixelwerte → Label 0 bis 9
+    Bild mit 8 × 8 Pixeln  →  Zeile mit 64 Zahlen  →  Label 0 bis 9
     ```
 
-    Das Modell verarbeitet also Zahlen. Es sieht nicht dasselbe Bild wie ein Mensch.
+    In `digits.images` liegen die Bilder als Quadrat, in `digits.data` dieselben Zahlen als lange Zeile. Das Modell bekommt die Zeile.
     """)
     return
 
 
 @app.cell
-def _(X_digits, beispiel, y_digits):
-    _index_beispiel = 0
-    _werte_beispiel = X_digits[_index_beispiel].reshape(8, 8)
+def _(beispiel, digits):
+    _bild = digits.images[0]
     beispiel(
-        "Ein Bild als Zahlenmatrix",
-        f"Das ausgewählte Bild gehört zur Ziffer **{y_digits[_index_beispiel]}**. Jeder Eintrag liegt zwischen 0 und 16.",
-        'bild = digits.images[0]\nmerkmale = bild.reshape(64)\nlabel = digits.target[0]',
-        _werte_beispiel,
+        "Ein Bild als Zahlen",
+        "Kneif die Augen zusammen: Die großen Zahlen bilden eine 0. `astype(int)` lässt die Nachkommastellen weg.",
+        'bild = digits.images[0]\nbild.astype(int)',
+        _bild.astype(int),
+        nebeneinander=True,
     )
     return
+
+
+@app.cell
+def _(X, beispiel):
+    beispiel(
+        "Dasselbe Bild als Zeile",
+        "Alle acht Bildzeilen hängen hintereinander. Diese 64 Zahlen sind die Merkmale des ersten Beispiels.",
+        'X[0].astype(int)',
+        X[0].astype(int),
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(1, "Schwertlilien kennenlernen", "jetzt"),
+        mo.md("""
+    Neue Daten: 150 Schwertlilien (englisch *iris*) aus drei Arten. Gemessen wurden Länge und Breite der Kelch- und Blütenblätter in cm. `blumen = load_iris()` ist genauso aufgebaut wie `digits`.
+
+    - `merkmale`: die gemessenen Werte
+    - `arten`: die richtigen Arten als Zahlen 0, 1 und 2
+    - `groesse`: Anzahl der Blumen und der Merkmale. Erwartet: `(150, 4)`
+
+    **Jetzt im Arbeitsheft:** Abschnitt „Übung 1“ bearbeiten, ca. 5 Minuten. Die Rückmeldung unter der Zelle zeigt, ob es stimmt.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _(load_iris, loesung):
+    blumen = load_iris()
+    merkmale = blumen.data
+    arten = blumen.target
+    groesse = merkmale.shape
+    loesung(
+        1,
+        "Schwertlilien kennenlernen",
+        "150 Blumen mit je vier Merkmalen. Die Arten heißen setosa (0), versicolor (1) und virginica (2).",
+        'from sklearn.datasets import load_iris\n\nblumen = load_iris()\nmerkmale = blumen.data\narten = blumen.target\ngroesse = merkmale.shape\ngroesse',
+        groesse,
+        nebeneinander=True,
+    )
+    return arten, blumen, groesse, merkmale
 
 
 @app.cell(hide_code=True)
@@ -233,51 +363,79 @@ def _(mo):
     mo.md("""
     ## Trainingsdaten und Testdaten
 
-    Wir halten einen Teil der Beispiele zurück. Das Modell sieht diese Testdaten beim Training nicht.
+    Wer nur Aufgaben prüft, die vorher geübt wurden, erfährt nicht, ob etwas verstanden wurde. Deshalb legen wir einen Teil der Beispiele zurück.
 
-    - **Trainingsdaten:** zum Anpassen des Modells.
-    - **Testdaten:** zum Prüfen an unbekannten Beispielen.
+    - **Trainingsdaten:** Daraus lernt das Modell.
+    - **Testdaten:** Damit prüfen wir es. Beim Training sieht es sie nicht.
 
-    `stratify=y` verteilt die Ziffern ähnlich auf beide Gruppen. `random_state` macht die Aufteilung reproduzierbar.
+    Drei Angaben für `train_test_split`:
+
+    - `test_size=0.2` legt 20 % zurück.
+    - `stratify=y` verteilt alle Labels gleichmäßig auf beide Teile.
+    - `random_state=42` sorgt dafür, dass alle dieselbe Aufteilung bekommen.
     """)
     return
 
 
 @app.cell
-def _(X_digits, beispiel, mo, train_test_split, y_digits):
-    test_size = 0.2
-    random_state = 42
+def _(X, beispiel, train_test_split, y):
     X_train, X_test, y_train, y_test = train_test_split(
-        X_digits,
-        y_digits,
-        test_size=test_size,
-        random_state=random_state,
-        stratify=y_digits,
-    )
-    _aufteilung = mo.md(
-        f"**Training:** {len(X_train):,} Bilder  \n"
-        f"**Test:** {len(X_test):,} Bilder  \n"
-        f"**Testanteil:** {test_size:.0%}"
+        X, y, test_size=0.2, stratify=y, random_state=42
     )
     beispiel(
-        "Daten aufteilen",
-        "Wir teilen die Daten vor dem Training. So können wir das fertige Modell fair an zurückgelegten Beispielen prüfen.",
-        'X_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, random_state=42, stratify=y\n)',
-        _aufteilung,
+        "Die Ziffern aufteilen",
+        "`train_test_split` mischt die Beispiele und gibt vier Teile zurück.",
+        'from sklearn.model_selection import train_test_split\n\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, stratify=y, random_state=42\n)\n{"Training": len(X_train), "Test": len(X_test)}',
+        {"Training": len(X_train), "Test": len(X_test)},
     )
-    return X_test, X_train, random_state, test_size, y_test, y_train
+    return X_test, X_train, y_test, y_train
+
+
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(2, "Blumen zurücklegen", "jetzt"),
+        mo.md("""
+    Die Merkmale heißen ab jetzt `X_blumen`, die Arten `y_blumen`.
+
+    - `aufteilung`: das Ergebnis von `train_test_split` mit 20 % Testdaten
+    - Alle drei Arten sollen gleichmäßig verteilt sein. Verwende `random_state=42`.
+    - Erwartet: 120 Blumen zum Trainieren, 30 zum Testen
+
+    **Jetzt im Arbeitsheft:** Abschnitt „Übung 2“ bearbeiten, ca. 5 Minuten. Die Rückmeldung unter der Zelle zeigt, ob es stimmt.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _(blumen, loesung, train_test_split):
+    X_blumen, y_blumen = blumen.data, blumen.target
+    aufteilung = train_test_split(
+        X_blumen, y_blumen, test_size=0.2, stratify=y_blumen, random_state=42
+    )
+    loesung(
+        2,
+        "Blumen zurücklegen",
+        "Die Reihenfolge ist immer gleich: Merkmale zum Trainieren, Merkmale zum Testen, Arten zum Trainieren, Arten zum Testen.",
+        'X_blumen, y_blumen = blumen.data, blumen.target\naufteilung = train_test_split(\n    X_blumen, y_blumen, test_size=0.2, stratify=y_blumen, random_state=42\n)\n[len(teil) for teil in aufteilung]',
+        [len(teil) for teil in aufteilung],
+    )
+    return X_blumen, aufteilung, y_blumen
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Drei zentrale Methoden
+    ## Lernen und vorhersagen
 
-    - `fit(X_train, y_train)` lernt aus den Trainingsbeispielen.
-    - `predict(X_test)` sagt Labels für neue Beispiele voraus.
-    - `score(X_test, y_test)` vergleicht Vorhersagen mit den bekannten Antworten.
+    Fast alle Modelle in Scikit-Learn funktionieren gleich:
 
-    Scikit-Learn verwendet bei vielen Modellen dasselbe Muster.
+    - `modell.fit(X_train, y_train)` lernt aus den Trainingsbeispielen.
+    - `modell.predict(X_test)` sagt Labels für neue Beispiele voraus.
+    - `modell.score(X_test, y_test)` liefert den Anteil der richtigen Vorhersagen.
+
+    `fit` bekommt Merkmale **und** Antworten, `predict` nur die Merkmale.
     """)
     return
 
@@ -285,100 +443,219 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Eine Pipeline für Vorverarbeitung und Modell
+    ## Zwei Schritte in einer Pipeline
 
-    Eine Pipeline verbindet mehrere Schritte. Hier skaliert `StandardScaler` die Pixelwerte. Danach klassifiziert `LogisticRegression` das Bild.
+    Eine Pipeline führt mehrere Schritte nacheinander aus:
 
-    Die Vorverarbeitung wird nur an den Trainingsdaten angepasst. Beim Testen wendet die Pipeline dieselbe Skalierung an. Dadurch gelangen Informationen aus dem Testdatensatz nicht ins Training.
+    1. **`StandardScaler`** bringt alle Merkmale auf einen vergleichbaren Maßstab.
+    2. **`LogisticRegression`** ordnet jedem Beispiel eine Klasse zu, hier eine Ziffer. Trotz des Namens sagt sie Klassen voraus, keine Messwerte.
+
+    Mit `fit` lernt die Pipeline beide Schritte **nur aus den Trainingsdaten**. Bei `predict` wendet sie dieselbe Skalierung an.
     """)
     return
 
 
 @app.cell
-def _(LogisticRegression, Pipeline, StandardScaler, beispiel, mo, random_state):
-    digit_model = Pipeline(
-        steps=[
-            ("scaler", StandardScaler()),
-            (
-                "classifier",
-                LogisticRegression(max_iter=2_000, random_state=random_state),
-            ),
-        ]
-    )
+def _(
+    LogisticRegression,
+    Pipeline,
+    StandardScaler,
+    X_test,
+    X_train,
+    beispiel,
+    y_train,
+):
+    modell = Pipeline([
+        ("skalierung", StandardScaler()),
+        ("klassifikation", LogisticRegression(max_iter=2000)),
+    ])
+    modell.fit(X_train, y_train)
     beispiel(
-        "Das Modell zusammensetzen",
-        "`LogisticRegression` wird hier als Klassifikationsmodell für die Ziffernklassen genutzt.",
-        'digit_model = Pipeline([\n    ("scaler", StandardScaler()),\n    ("classifier", LogisticRegression(max_iter=2000))\n])',
-        mo.md("**Pipeline:** `StandardScaler` gefolgt von `LogisticRegression`"),
+        "Das Modell bauen und trainieren",
+        "`fit` lernt aus 1437 Bildern. Danach sagt das Modell die ersten fünf Testbilder vorher.",
+        'from sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nmodell = Pipeline([\n    ("skalierung", StandardScaler()),\n    ("klassifikation", LogisticRegression(max_iter=2000)),\n])\nmodell.fit(X_train, y_train)\nmodell.predict(X_test[:5])',
+        modell.predict(X_test[:5]),
+        nebeneinander=True,
     )
-    return (digit_model,)
+    return (modell,)
 
 
 @app.cell
-def _(X_test, X_train, digit_model, beispiel, mo, y_test, y_train):
-    digit_model.fit(X_train, y_train)
-    y_pred = digit_model.predict(X_test)
-    train_score = digit_model.score(X_train, y_train)
-    test_score = digit_model.score(X_test, y_test)
-    _scores = mo.md(
-        f"**Training:** {train_score:.1%} richtig  \n"
-        f"**Test:** {test_score:.1%} richtig"
-    )
+def _(X_test, beispiel, modell, np, y_test):
+    vorhersagen = modell.predict(X_test)
     beispiel(
-        "Trainieren und vorhersagen",
-        "`fit` passt die Pipeline an Trainingsdaten an. `predict` klassifiziert anschließend die zurückgelegten Testbilder.",
-        "digit_model.fit(X_train, y_train)\ny_pred = digit_model.predict(X_test)\ntrain_score = digit_model.score(X_train, y_train)\ntest_score = digit_model.score(X_test, y_test)",
-        _scores,
+        "Vorhersagen vergleichen",
+        "Zu jedem Testbild kennen wir die richtige Antwort. Oben stehen die ersten zehn Vorhersagen, unten die richtigen Antworten. Beim vierten Bild irrt sich das Modell: Es sieht eine 8 statt einer 1.",
+        'import numpy as np\n\nvorhersagen = modell.predict(X_test)\nnp.array([vorhersagen[:10], y_test[:10]])',
+        np.array([vorhersagen[:10], y_test[:10]]),
     )
-    return test_score, train_score, y_pred
+    return (vorhersagen,)
+
+
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(3, "Welche Schwertlilie ist das?", "jetzt"),
+        mo.md("""
+    Die Blumen sind aufgeteilt in `X_b_train`, `X_b_test`, `y_b_train` und `y_b_test`.
+
+    - `blumen_modell`: eine Pipeline wie bei den Ziffern, trainiert mit den Trainingsdaten
+    - `blumen_vorhersagen`: die Vorhersagen für alle Testblumen
+    - `neue_art`: die Vorhersage für eine neue Blume mit den Werten 5.0, 3.4, 1.5 und 0.2
+
+    **Jetzt im Arbeitsheft:** Abschnitt „Übung 3“ bearbeiten, ca. 15 Minuten. Die Rückmeldung unter der Zelle zeigt, ob es stimmt.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _(LogisticRegression, Pipeline, StandardScaler, aufteilung, loesung):
+    X_b_train, X_b_test, y_b_train, y_b_test = aufteilung
+
+    blumen_modell = Pipeline([
+        ("skalierung", StandardScaler()),
+        ("klassifikation", LogisticRegression(max_iter=2000)),
+    ])
+    blumen_modell.fit(X_b_train, y_b_train)
+    blumen_vorhersagen = blumen_modell.predict(X_b_test)
+    neue_art = blumen_modell.predict([[5.0, 3.4, 1.5, 0.2]])
+    loesung(
+        3,
+        "Welche Schwertlilie ist das?",
+        "Die neue Blume gehört zur Art 0, also setosa. Die doppelten Klammern bedeuten: eine Tabelle mit einer Zeile.",
+        'X_b_train, X_b_test, y_b_train, y_b_test = aufteilung\n\nblumen_modell = Pipeline([\n    ("skalierung", StandardScaler()),\n    ("klassifikation", LogisticRegression(max_iter=2000)),\n])\nblumen_modell.fit(X_b_train, y_b_train)\nblumen_vorhersagen = blumen_modell.predict(X_b_test)\nneue_art = blumen_modell.predict([[5.0, 3.4, 1.5, 0.2]])\nneue_art',
+        neue_art,
+        nebeneinander=True,
+    )
+    return (
+        X_b_test,
+        X_b_train,
+        blumen_modell,
+        blumen_vorhersagen,
+        neue_art,
+        y_b_test,
+        y_b_train,
+    )
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Accuracy und Confusion Matrix
+    ## Trefferquote und Verwechslungen
 
-    Die Accuracy ist der Anteil der richtig vorhergesagten Testbilder. Sie gibt einen schnellen Überblick, aber zeigt nicht, welche Ziffern das Modell verwechselt.
+    **Accuracy** ist der Anteil der richtigen Vorhersagen. Sie sagt, wie oft das Modell richtig liegt, aber nicht, **welche** Klassen es verwechselt.
 
-    In der Confusion Matrix stehen die richtigen Labels in den Zeilen und Vorhersagen in den Spalten. Werte auf der Diagonale sind richtige Vorhersagen.
+    Das zeigt die **Confusion Matrix**:
+
+    - Zeilen: die richtigen Labels
+    - Spalten: die Vorhersagen
+    - Auf der Diagonale: richtige Vorhersagen
+    - Neben der Diagonale: Verwechslungen
     """)
     return
 
 
 @app.cell
-def _(ConfusionMatrixDisplay, X_test, accuracy_score, beispiel, mo, plt, y_pred, y_test):
-    accuracy = accuracy_score(y_test, y_pred)
-    _fig_matrix, _ax_matrix = plt.subplots(figsize=(6.4, 5.4), layout="constrained")
-    ConfusionMatrixDisplay.from_predictions(
-        y_test, y_pred, ax=_ax_matrix, cmap="Blues", colorbar=False
-    )
-    _ax_matrix.set_title(f"Confusion Matrix · Accuracy {accuracy:.1%}")
+def _(X_train, accuracy_score, beispiel, modell, vorhersagen, y_test, y_train):
     beispiel(
-        "Ergebnisse genauer lesen",
-        "Dunkle Zellen auf der Diagonale stehen für viele richtige Vorhersagen. Zellen daneben zeigen Verwechslungen.",
-        "accuracy_score(y_test, y_pred)\nConfusionMatrixDisplay.from_predictions(y_test, y_pred)",
-        _fig_matrix,
+        "Wie oft liegt das Modell richtig?",
+        "`score` rechnet dasselbe wie `accuracy_score`. Aussagekräftig ist der Wert für die Testdaten: Die Trainingsbilder kennt das Modell schon.",
+        'from sklearn.metrics import accuracy_score\n\n{\n    "Training": round(modell.score(X_train, y_train), 3),\n    "Test": round(accuracy_score(y_test, vorhersagen), 3),\n}',
+        {
+            "Training": round(modell.score(X_train, y_train), 3),
+            "Test": round(accuracy_score(y_test, vorhersagen), 3),
+        },
     )
-    return (accuracy,)
+    return
 
 
 @app.cell
-def _(X_test, beispiel, np, plt, y_pred, y_test):
-    _falsch = np.flatnonzero(y_pred != y_test)
-    _anzahl = min(10, len(_falsch))
-    _fig_fehler, _achsen_fehler = plt.subplots(2, 5, figsize=(8, 3.8))
-    for _ax in _achsen_fehler.flat:
+def _(ConfusionMatrixDisplay, beispiel, vorhersagen, y_test):
+    _matrix = ConfusionMatrixDisplay.from_predictions(
+        y_test,
+        vorhersagen,
+        cmap="Blues",
+        colorbar=False,
+    )
+    _matrix.ax_.set(
+        xlabel="Vorhersage",
+        ylabel="Richtiges Label",
+    )
+    beispiel(
+        "Welche Ziffern werden verwechselt?",
+        "Am häufigsten hält das Modell eine 8 für eine 1, nämlich viermal.",
+        'from sklearn.metrics import ConfusionMatrixDisplay\n\nmatrix = ConfusionMatrixDisplay.from_predictions(\n    y_test,\n    vorhersagen,\n    cmap="Blues",\n    colorbar=False,\n)\nmatrix.ax_.set(\n    xlabel="Vorhersage",\n    ylabel="Richtiges Label",\n)\nmatrix.figure_',
+        _matrix.figure_,
+        nebeneinander=True,
+    )
+    return
+
+
+@app.cell
+def _(X_test, beispiel, np, plt, vorhersagen, y_test):
+    _falsch = np.flatnonzero(vorhersagen != y_test)
+    _fig, _achsen = plt.subplots(2, 5, figsize=(6, 3))
+    for _ax, _i in zip(_achsen.flat, _falsch):
+        _ax.imshow(X_test[_i].reshape(8, 8), cmap="gray_r")
+        _ax.set_title(f"{y_test[_i]} → {vorhersagen[_i]}")
         _ax.axis("off")
-    for _ax, _index in zip(_achsen_fehler.flat, _falsch[:_anzahl]):
-        _ax.imshow(X_test[_index].reshape(8, 8), cmap="gray_r", vmin=0, vmax=16)
-        _ax.set_title(f"wahr {y_test[_index]} · Modell {y_pred[_index]}")
-        _ax.axis("off")
-    _fig_fehler.tight_layout()
     beispiel(
         "Fehler genauer ansehen",
-        "Eine Kennzahl fasst viele Fälle zusammen. Hier untersuchen wir einzelne falsch klassifizierte Testbilder.",
-        'falsch = np.flatnonzero(y_pred != y_test)\nfor index in falsch[:10]:\n    ax.imshow(X_test[index].reshape(8, 8))',
-        _fig_fehler,
+        "`flatnonzero` liefert die Positionen, an denen Vorhersage und Label verschieden sind. Von 360 Testbildern sind es zehn. `8 → 1` heißt: richtig wäre 8, erkannt wurde 1.",
+        'falsch = np.flatnonzero(vorhersagen != y_test)\nfig, achsen = plt.subplots(2, 5, figsize=(6, 3))\nfor ax, i in zip(achsen.flat, falsch):\n    ax.imshow(X_test[i].reshape(8, 8), cmap="gray_r")\n    ax.set_title(f"{y_test[i]} → {vorhersagen[i]}")\n    ax.axis("off")\nfig',
+        _fig,
+        nebeneinander=True,
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo, uebung_kopf):
+    mo.vstack([
+        uebung_kopf(4, "Wo irrt sich das Blumenmodell?", "jetzt"),
+        mo.md("""
+    Vergleiche `blumen_vorhersagen` mit den richtigen Antworten `y_b_test`.
+
+    - `genauigkeit`: die Accuracy. Erwartet: ungefähr 0.93
+    - `blumen_matrix`: die Confusion Matrix. Mit `display_labels=blumen.target_names` erscheinen die Namen der Arten.
+    - Welche beiden Arten verwechselt das Modell?
+
+    **Jetzt im Arbeitsheft:** Abschnitt „Übung 4“ bearbeiten, ca. 10 Minuten. Die Rückmeldung unter der Zelle zeigt, ob es stimmt.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _(
+    ConfusionMatrixDisplay,
+    accuracy_score,
+    blumen,
+    blumen_vorhersagen,
+    loesung,
+    y_b_test,
+):
+    _genauigkeit = accuracy_score(y_b_test, blumen_vorhersagen)
+    _blumen_matrix = ConfusionMatrixDisplay.from_predictions(
+        y_b_test,
+        blumen_vorhersagen,
+        display_labels=blumen.target_names,
+        cmap="Blues",
+        colorbar=False,
+    )
+    _blumen_matrix.ax_.set(
+        title=f"Accuracy: {_genauigkeit:.1%}",
+        xlabel="Vorhersage",
+        ylabel="Richtige Art",
+    )
+    loesung(
+        4,
+        "Wo irrt sich das Blumenmodell?",
+        "28 von 30 Blumen stimmen. Setosa erkennt das Modell immer, versicolor und virginica verwechselt es je einmal.",
+        'genauigkeit = accuracy_score(y_b_test, blumen_vorhersagen)\nblumen_matrix = ConfusionMatrixDisplay.from_predictions(\n    y_b_test,\n    blumen_vorhersagen,\n    display_labels=blumen.target_names,\n    cmap="Blues",\n    colorbar=False,\n)\nblumen_matrix.ax_.set(\n    title=f"Accuracy: {genauigkeit:.1%}",\n    xlabel="Vorhersage",\n    ylabel="Richtige Art",\n)\nblumen_matrix.figure_',
+        _blumen_matrix.figure_,
+        nebeneinander=True,
     )
     return
 
@@ -386,30 +663,20 @@ def _(X_test, beispiel, np, plt, y_pred, y_test):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Grenzen des Beispiels
+    ## Grenzen des Modells
 
-    Das Modell ordnet Pixelmuster den Ziffern zu. Es erklärt nicht, warum eine Person eine Ziffer so geschrieben hat.
+    - Das Modell kennt nur die Ziffern 0 bis 9. Auch ein Buchstabe bekommt eine Ziffer als Antwort.
+    - Es ordnet Pixelmuster zu. Was eine Zahl bedeutet, weiß es nicht.
+    - Trainings- und Testbilder stammen aus derselben Sammlung. Eigene Fotos sehen anders aus: anderer Stift, anderes Licht, andere Größe.
 
-    Trainings- und Testbilder stammen aus derselben Sammlung. Alltagsfotos können anders aussehen: anderer Stift, Hintergrund oder eine gedrehte Ziffer.
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ## Eigenes Ziffernfoto ausprobieren
-
-    Das Modell erwartet ein aufrechtes `8 × 8`-Bild. Ein Foto wird daher zugeschnitten, in Graustufen umgewandelt und in 64 Pixelwerte übersetzt.
-
-    Lade möglichst eine einzelne dunkle Ziffer auf hellem Papier hoch. Auswahlfelder und Ergebnis erscheinen gemeinsam auf dieser Folie.
+    Ein gutes Testergebnis gilt deshalb nur für Daten, die den Trainingsdaten ähneln.
     """)
     return
 
 
 @app.cell(hide_code=True)
 def _(Image, ImageOps, io, np):
-    def preprocess_digit_photo(
+    def foto_vorbereiten(
         photo_bytes,
         rotation_degrees=0,
         ink_percentile=92,
@@ -442,91 +709,78 @@ def _(Image, ImageOps, io, np):
         square = Image.new("L", (8, 8), color=0)
         square.paste(digit_image, ((8 - size[0]) // 2, (8 - size[1]) // 2))
         return np.asarray(square, dtype=float) / 255.0 * 16.0
-
-    return (preprocess_digit_photo,)
+    return (foto_vorbereiten,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    digit_photo_upload = mo.ui.file(
-        filetypes=[".png", ".jpg", ".jpeg"], kind="area", multiple=False
-    )
-    digit_photo_rotation = mo.ui.dropdown(
-        options=["0", "90", "180", "270"], value="0", label="Drehung"
-    )
-    digit_photo_ink_percentile = mo.ui.slider(
-        80, 98, value=92, step=1, label="Tintenempfindlichkeit"
-    )
-    return digit_photo_ink_percentile, digit_photo_rotation, digit_photo_upload
+    foto_upload = mo.ui.file(filetypes=[".png", ".jpg", ".jpeg"], kind="area", multiple=False)
+    foto_drehung = mo.ui.dropdown(options=["0", "90", "180", "270"], value="0", label="Drehung in Grad")
+    foto_tinte = mo.ui.slider(80, 98, value=92, step=1, label="Tintenempfindlichkeit")
+    return foto_drehung, foto_tinte, foto_upload
 
 
-@app.cell
-def _(
-    Image,
-    digit_model,
-    digit_photo_ink_percentile,
-    digit_photo_rotation,
-    digit_photo_upload,
-    mo,
-    plt,
-    preprocess_digit_photo,
-):
-    if not digit_photo_upload.value:
-        _ergebnis_foto = mo.callout(
-            mo.md("Lade ein Bild mit einer dunklen Ziffer auf hellem Papier hoch."),
-            kind="neutral",
+@app.cell(hide_code=True)
+def _(foto_drehung, foto_tinte, foto_upload, foto_vorbereiten, mo, modell, plt):
+    if not foto_upload.value:
+        _ergebnis = mo.callout(
+            mo.md("Lade ein Foto mit einer dunklen Ziffer auf hellem Papier hoch."), kind="neutral"
         )
     else:
-        _datei = digit_photo_upload.value[0]
-        _verarbeitet = preprocess_digit_photo(
-            _datei.contents,
-            rotation_degrees=int(digit_photo_rotation.value),
-            ink_percentile=digit_photo_ink_percentile.value,
+        _bild = foto_vorbereiten(
+            foto_upload.value[0].contents,
+            rotation_degrees=int(foto_drehung.value),
+            ink_percentile=foto_tinte.value,
         )
-        _vorhersage = digit_model.predict([_verarbeitet.ravel()])[0]
-        _wahrscheinlichkeiten = digit_model.predict_proba([_verarbeitet.ravel()])[0]
-        _top = _wahrscheinlichkeiten.argsort()[::-1][:3]
-        _top_text = ", ".join(
-            f"{_klasse}: {_wahrscheinlichkeiten[_klasse]:.1%}" for _klasse in _top
+        _wahrscheinlich = modell.predict_proba([_bild.ravel()])[0]
+        _beste = _wahrscheinlich.argsort()[::-1][:3]
+        _liste = "\n".join(f"- Ziffer {i}: {_wahrscheinlich[i]:.1%}" for i in _beste)
+        _fig, _ax = plt.subplots(figsize=(3, 3))
+        _ax.imshow(_bild, cmap="gray_r", vmin=0, vmax=16)
+        _ax.set_title("Das sieht das Modell")
+        _ax.axis("off")
+        _ergebnis = mo.hstack(
+            [mo.md(f"**Vorhersage: {_beste[0]}**\n\nDie drei wahrscheinlichsten Ziffern:\n\n{_liste}"), _fig],
+            justify="start",
+            gap=2,
         )
-        _fig_foto, _ax_foto = plt.subplots(figsize=(3, 3))
-        _ax_foto.imshow(_verarbeitet, cmap="gray_r", vmin=0, vmax=16)
-        _ax_foto.set_title("Verarbeitetes Bild · 8 × 8 Pixel")
-        _ax_foto.axis("off")
-        _ergebnis_foto = mo.vstack(
-            [
-                mo.md(
-                    f"**Datei:** `{_datei.name}`  \n"
-                    f"**Vorhersage:** `{_vorhersage}`  \n"
-                    f"**Drei wahrscheinlichste Ziffern:** {_top_text}"
-                ),
-                _fig_foto,
-            ],
-            gap=1,
-        )
-    mo.vstack(
-        [
-            mo.hstack(
-                [digit_photo_upload, digit_photo_rotation, digit_photo_ink_percentile],
-                widths=[2, 1, 1],
-                gap=1,
-            ),
-            _ergebnis_foto,
-        ],
-        gap=1,
-    )
+    mo.vstack([
+        mo.md("""
+    ## Eine eigene Ziffer ausprobieren
+
+    Schreibe eine einzelne Ziffer dick und dunkel auf weißes Papier und fotografiere sie. Das Notebook schneidet das Foto zu und verkleinert es auf 8 × 8 Pixel. Es bleibt auf dem Rechner, auf dem das Notebook läuft.
+    """),
+        mo.hstack([foto_upload, mo.vstack([foto_drehung, foto_tinte])], widths=[2, 1], gap=2),
+        _ergebnis,
+    ])
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Das Wichtigste
+    ## Häufige Stolperstellen
 
-    - Beim überwachten Lernen gehören zu jedem Beispiel Merkmale `X` und das bekannte Ziel `y`.
-    - Trainingsdaten passen das Modell an. Testdaten prüfen es an unbekannten Beispielen.
-    - Scikit-Learn verbindet Vorverarbeitung und Modell in einer Pipeline.
-    - Accuracy, Confusion Matrix und einzelne Fehler zeigen unterschiedliche Aspekte der Modellqualität.
+    - `predict` vor `fit` aufgerufen: Scikit-Learn meldet `NotFittedError`. Erst trainieren, dann vorhersagen.
+    - `predict` erwartet eine Tabelle, auch bei einem einzelnen Beispiel. Deshalb zwei Klammern: `[[5.0, 3.4, 1.5, 0.2]]`.
+    - Mit Trainingsdaten geprüft: Das Ergebnis sieht zu gut aus. Immer die Testdaten nehmen.
+    - `train_test_split` gibt vier Teile zurück, immer in der Reihenfolge `X_train, X_test, y_train, y_test`.
+    - Erst die richtigen Antworten, dann die Vorhersagen: `accuracy_score(y_test, vorhersagen)`. Vertauscht man sie in der Confusion Matrix, sind Zeilen und Spalten vertauscht.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    ## Das nehmen wir mit
+
+    - Beim überwachten Lernen gehören zu jedem Beispiel Merkmale `X` und ein Label `y`.
+    - Trainingsdaten zum Lernen, Testdaten zum Prüfen.
+    - `fit` lernt, `predict` sagt vorher.
+    - Accuracy zeigt, wie oft das Modell richtig liegt. Die Confusion Matrix zeigt, wo es sich irrt.
+
+    **Rückblick auf acht Kurstage:** von der ersten Variablen über Funktionen und Tabellen bis zum eigenen Modell. Was möchtest du als Nächstes ausprobieren?
     """)
     return
 

@@ -1,22 +1,28 @@
 # Kurstag 8 · Maschinelles Lernen mit Scikit-Learn
 
-Für Kurstag 8 gibt es zwei aufbereitete Marimo-Notebooks:
+[![Folien in marimo öffnen](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/dressedfez/vhs-einfuehrung-python/blob/main/kurstag_08/kurstag_08_folien.py)
 
-| Datei | Für wen? | Inhalt |
+| Datei | Für wen? | Gestaltung |
 | --- | --- | --- |
-| [kurstag_08_folien.py](kurstag_08_folien.py) | Dozent / gemeinsamer Unterricht | Folien mit Beispielen, Trainingsablauf, Modellbewertung und Ziffernfoto-Demo |
-| [kurstag_08_teilnehmende.py](kurstag_08_teilnehmende.py) | Teilnehmende / Nacharbeiten | Arbeitsheft mit ausführbaren Beispielen, vier Basisübungen und automatischer Rückmeldung |
+| [kurstag_08_folien.py](kurstag_08_folien.py) | Dozent / gemeinsamer Unterricht | Präsentation mit Folien, Beispielen und Lösungsvorschlägen |
+| [kurstag_08_teilnehmende.py](kurstag_08_teilnehmende.py) | Teilnehmende / Nacharbeiten | Arbeitsheft mit Erklärungen, ausführbaren Beispielen, vier markierten Übungen und automatischer Rückmeldung |
 
-Das ursprüngliche Notebook [kurstag_08.py](kurstag_08.py) sowie die Keynote- und PDF-Dateien bleiben als Ausgangsmaterial erhalten. Die neuen Notebooks verwenden den eingebauten Digits-Datensatz von Scikit-Learn und benötigen keinen Datendownload.
+Die Daten (handgeschriebene Ziffern und Schwertlilien) sind in Scikit-Learn enthalten. Ein Download ist nicht nötig.
+
+## Ablauf
+
+Merkmale und Labels, Trainings- und Testdaten, Pipeline mit `fit` und `predict`, Accuracy und Confusion Matrix, Grenzen des Modells und ein Versuch mit einer selbst geschriebenen Ziffer.
+
+Die Beispiele erkennen Ziffern, die Übungen bestimmen Schwertlilien. Übung 1 (Schwertlilien kennenlernen), Übung 2 (Blumen zurücklegen), Übung 3 (Welche Schwertlilie ist das?) und Übung 4 (Wo irrt sich das Blumenmodell?) folgen jeweils direkt auf ihr Thema.
 
 ## Folien starten
 
-Alle Befehle im Ordner `kurstag_08` ausführen. Voraussetzung ist eine installierte Version von [uv](https://docs.astral.sh/).
+Alle Befehle im Ordner `kurstag_08` ausführen. Voraussetzung ist eine installierte Version von [uv](https://docs.astral.sh/uv/). `--sandbox` installiert Scikit-Learn und Matplotlib automatisch mit.
 
 Präsentation starten:
 
 ```sh
-uv run --script kurstag_08_folien.py
+uvx marimo run --sandbox kurstag_08_folien.py
 ```
 
 Für Live-Coding und die Folienansicht:
@@ -25,7 +31,7 @@ Für Live-Coding und die Folienansicht:
 uvx marimo edit --sandbox kurstag_08_folien.py
 ```
 
-Der Sandbox-Modus bereitet eine getrennte Umgebung aus den Abhängigkeiten im Notebook-Kopf vor. Ohne ihn nutzt Marimo die Python-Umgebung, in der das Programm installiert wurde. Die Datei `layouts/kurstag_08_folien.slides.json` aktiviert das Folienlayout. Mit den Pfeiltasten blättern; **C** blendet den Code der aktuellen Folie ein.
+Die Datei `layouts/kurstag_08_folien.slides.json` aktiviert das Folienlayout. Mit den Pfeiltasten blättern; **C** blendet den Code der aktuellen Zelle ein.
 
 ## Arbeitsheft für Teilnehmende
 
@@ -33,13 +39,8 @@ Der Sandbox-Modus bereitet eine getrennte Umgebung aus den Abhängigkeiten im No
 uvx marimo edit --sandbox kurstag_08_teilnehmende.py
 ```
 
-Codezellen mit **Shift+Enter** ausführen. Die Übungen behandeln Modelltraining mit einer Pipeline, Vorhersagen, Accuracy und die Confusion Matrix. Im Zusatzteil können Teilnehmende ein eigenes Ziffernfoto hochladen. Auswahlfelder, Vorhersage und verarbeitetes Bild erscheinen gemeinsam auf derselben Notebook-Seite.
+Die Codezellen mit **Shift+Enter** ausführen. Die Rückmeldungen prüfen Ergebnisse und geben Hinweise. Die Folien kündigen jede Übung mit einer eigenen Folie „Jetzt Übung …“ an; die Musterlösung folgt direkt danach. Im Fotoversuch bleibt das Bild auf dem Rechner, auf dem das Notebook läuft.
 
-## HTML zum Weitergeben
+## Frühere Fassung
 
-```sh
-uvx marimo export html kurstag_08_folien.py -o kurstag_08_folien.html
-uvx marimo export html kurstag_08_teilnehmende.py -o kurstag_08_teilnehmende.html
-```
-
-Der statische Export enthält Texte und berechnete Beispiele. Für den Foto-Upload und das erneute Ausführen von Python die laufende Marimo-Anwendung verwenden.
+Die Dateien `kurstag_08.py`, `Kurstag_08.key` und `Kurstag_08.pdf` stammen aus der früheren Kursfassung.
