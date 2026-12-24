@@ -41,6 +41,10 @@ uvx marimo edit --sandbox kurstag_07_teilnehmende.py
 
 Die Codezellen mit **Shift+Enter** ausführen. Die Rückmeldungen prüfen Ergebnisse und geben Hinweise. Die Folien kündigen jede Übung mit einer eigenen Folie „Jetzt Übung …“ an; die Musterlösung folgt direkt danach.
 
+## Folien als PowerPoint und Keynote
+
+Im Ordner [Folien](Folien) liegen die Inhalte der marimo-Folien als [Kurstag_07.pptx](Folien/Kurstag_07.pptx), [Kurstag_07.key](Folien/Kurstag_07.key) und [Kurstag_07.pdf](Folien/Kurstag_07.pdf) im Stil der Kurstag-1-Präsentation. Die Übungen sind mit „Jetzt Übung 1 von 4 · im Arbeitsheft“ (orange) markiert, die Musterlösungen folgen direkt danach (grün). Die Sprechernotizen nennen den passenden Abschnitt im Arbeitsheft. Die Plotly-Diagramme sind hier nur Bilder, interaktiv sind sie im Notebook.
+
 ## Frühere Fassung
 
 Die Dateien `kurstag_07.py`, `Kurstag_07.key` und `Kurstag_07.pdf` stammen aus der früheren Kursfassung.

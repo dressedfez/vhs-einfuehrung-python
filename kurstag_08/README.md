@@ -41,6 +41,10 @@ uvx marimo edit --sandbox kurstag_08_teilnehmende.py
 
 Die Codezellen mit **Shift+Enter** ausführen. Die Rückmeldungen prüfen Ergebnisse und geben Hinweise. Die Folien kündigen jede Übung mit einer eigenen Folie „Jetzt Übung …“ an; die Musterlösung folgt direkt danach. Im Fotoversuch bleibt das Bild auf dem Rechner, auf dem das Notebook läuft.
 
+## Folien als PowerPoint und Keynote
+
+Im Ordner [Folien](Folien) liegen die Inhalte der marimo-Folien als [Kurstag_08.pptx](Folien/Kurstag_08.pptx), [Kurstag_08.key](Folien/Kurstag_08.key) und [Kurstag_08.pdf](Folien/Kurstag_08.pdf) im Stil der Kurstag-1-Präsentation. Die Übungen sind mit „Jetzt Übung 1 von 4 · im Arbeitsheft“ (orange) markiert, die Musterlösungen folgen direkt danach (grün). Die Sprechernotizen nennen den passenden Abschnitt im Arbeitsheft. Der Versuch mit der eigenen Ziffer läuft nur im Notebook.
+
 ## Frühere Fassung
 
 Die Dateien `kurstag_08.py`, `Kurstag_08.key` und `Kurstag_08.pdf` stammen aus der früheren Kursfassung.
